@@ -312,3 +312,5 @@ input.text:focus { outline: none; border-color: var(--gold); }
 .sheet { max-height: 92vh; overflow-y: auto; }
 .top-right { display: flex; justify-content: flex-end; gap: 6px; }
 .end-btn { width: 44px; height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center; color: #ff3b2f; border-color: rgba(192,57,43,.7); }
+.m-wait { display: block; color: #e2b85a; font-size: 13px; margin-top: 4px; animation: pulse-txt 1.6s ease-in-out infinite; }
+@keyframes pulse-txt { 50% { opacity: .5; } }

@@ -49,15 +49,22 @@ export interface MusicState {
   started: boolean;   // ya se ha creado el reproductor
   shuffle: boolean;
   error: string | null;
-  failed: Record<string, true>; // vídeos que YouTube no deja reproducir aquí
+  failed: Record<string, number>; // vídeos que YouTube no deja reproducir aquí (código de error)
+  loading: boolean; // esperando a que YouTube empiece (a veces pone antes un anuncio)
 }
 const KEY = 'esdla-amenaza-musica-v1';
+/** Las marcas antiguas (sin código de error) se descartan: marcaban también fallos pasajeros. */
+function onlyCodes(f: unknown): Record<string, number> {
+  const out: Record<string, number> = {};
+  if (f && typeof f === 'object') for (const [k, v] of Object.entries(f)) if (typeof v === 'number') out[k] = v;
+  return out;
+}
 function initial(): MusicState {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) ?? 'null');
-    if (s?.playlist?.songs?.length) return { playlist: s.playlist, index: s.index ?? -1, shuffle: !!s.shuffle, playing: false, started: false, error: null, failed: s.failed ?? {} };
+    if (s?.playlist?.songs?.length) return { playlist: s.playlist, index: s.index ?? -1, shuffle: !!s.shuffle, playing: false, started: false, error: null, failed: onlyCodes(s.failed), loading: false };
   } catch { /* */ }
-  return { playlist: DEFAULT_PLAYLIST, index: -1, playing: false, started: false, shuffle: false, error: null, failed: {} };
+  return { playlist: DEFAULT_PLAYLIST, index: -1, playing: false, started: false, shuffle: false, error: null, failed: {}, loading: false };
 }
 let state = initial();
 const subs = new Set<() => void>();
@@ -112,17 +119,21 @@ function getPlayer(firstId: string): Promise<YTPlayer> {
             const id = state.playlist.songs[state.index]?.id;
             const failed = { ...state.failed };
             if (id) delete failed[id]; // ahora sí se puede
-            set({ playing: true, error: null, failed });
+            set({ playing: true, loading: false, error: null, failed });
           }
-          else if (e.data === 2) set({ playing: false });
+          else if (e.data === 2) set({ playing: false, loading: false });
           else if (e.data === 0) step(1);
         },
         // Vídeo borrado o que no se puede insertar: se salta al siguiente
         // Vídeo que no se puede reproducir aquí: se marca y se salta enseguida, en la misma dirección
-        onError: () => {
+        // 100: vídeo borrado · 101/150: el propietario no deja insertarlo. Esos se marcan y se saltan.
+        // Otros errores (2, 5…) suelen ser pasajeros: se avisa sin marcar la pista.
+        onError: (e: { data: number }) => {
           const id = state.playlist.songs[state.index]?.id;
-          if (id) set({ failed: { ...state.failed, [id]: true } });
-          setTimeout(() => step(lastDir), 150);
+          if ([100, 101, 150].includes(e.data)) {
+            if (id) set({ failed: { ...state.failed, [id]: e.data }, loading: false });
+            setTimeout(() => step(lastDir), 150);
+          } else set({ loading: false, playing: false, error: `YouTube no ha podido reproducir esta pista (código ${e.data}). Pulsa ▶ para reintentar.` });
         },
       },
     });
@@ -135,7 +146,7 @@ export async function playIndex(i: number) {
   const songs = state.playlist.songs;
   if (!songs.length) return;
   const idx = ((i % songs.length) + songs.length) % songs.length;
-  set({ index: idx, started: true, error: null });
+  set({ index: idx, started: true, error: null, loading: true });
   const id = songs[idx].id;
   if (player) { player.loadVideoById(id); return; }
   await getPlayer(id);

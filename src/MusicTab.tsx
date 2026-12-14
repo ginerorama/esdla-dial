@@ -72,6 +72,8 @@ export function AudioPanel({ onOpenList }: { onOpenList: () => void }) {
       <small>Música · {m.playlist.name}</small>
       {m.started && <PlayerSlot className="panel-video" />}
       <b className="audio-title">{song?.title ?? 'Sin empezar'}</b>
+      {m.loading && !m.error && <small className="m-wait">Cargando… YouTube puede mostrar antes un anuncio</small>}
+      {m.error && <small className="m-err">{m.error}</small>}
       <Controls big />
       <button className="wide" onClick={() => { buzz(); onOpenList(); }}>Ver lista de canciones</button>
     </div>
@@ -103,6 +105,7 @@ export function MusicTab() {
         )}
         <div className="m-now">
           <b>{song?.title ?? 'Elige una pista'}</b>
+          {m.loading && !m.error && <small className="m-wait">Cargando… YouTube puede mostrar antes un anuncio</small>}
           {m.error && <small className="m-err">{m.error}</small>}
         </div>
         <Controls big />
@@ -121,7 +124,7 @@ export function MusicTab() {
           <li key={s.id + i} className={`${i === m.index ? 'on' : ''} ${m.failed[s.id] ? 'failed' : ''}`}>
             <button onClick={() => { buzz(); void playIndex(i); }}>
               <span className="n">{i === m.index && m.playing ? '♪' : i + 1}</span>
-              <span className="t">{s.title}{m.failed[s.id] && <small>No disponible aquí</small>}</span>
+              <span className="t">{s.title}{m.failed[s.id] && <small>No disponible aquí (YouTube, código {m.failed[s.id]})</small>}</span>
             </button>
           </li>
         ))}
