@@ -1,14 +1,45 @@
-// Funciona sin conexión: primero la red (para tener siempre la última versión) y, si no hay, lo guardado.
-const CACHE = 'esdla-amenaza-v1';
-self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html']))); });
-self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+// Service worker: guarda la app entera en el móvil para que funcione sin conexión.
+// Al compilar, vite.config.ts rellena PRECACHE con todos los archivos y VERSION con su huella.
+const VERSION = '__VERSION__';
+const PRECACHE = self.__PRECACHE || [];
+const CACHE = 'esdla-dial-' + VERSION;
+const FONTS = 'esdla-dial-fuentes';
+
+self.addEventListener('install', (e) => {
+  self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)));
 });
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys()
+    .then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== FONTS).map((k) => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(
-    fetch(e.request)
-      .then((r) => { if (r.ok || r.type === 'opaque') { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); } return r; })
-      .catch(() => caches.match(e.request).then((r) => r || caches.match('./index.html')))
-  );
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+
+  // Fuentes de Google: se usan las guardadas y se actualizan por detrás
+  if (url.host === 'fonts.googleapis.com' || url.host === 'fonts.gstatic.com') {
+    e.respondWith(caches.open(FONTS).then(async (c) => {
+      const hit = await c.match(req);
+      const net = fetch(req).then((r) => { c.put(req, r.clone()); return r; }).catch(() => hit);
+      return hit || net;
+    }));
+    return;
+  }
+  if (url.origin !== location.origin || url.pathname.includes('/melodice/')) return; // YouTube y Melodice: siempre por red
+
+  // La página: primero la red (para tener la última versión) y, sin conexión, la guardada
+  if (req.mode === 'navigate') {
+    e.respondWith(fetch(req).then((r) => { caches.open(CACHE).then((c) => c.put('./', r.clone())); return r; })
+      .catch(() => caches.match('./', { ignoreSearch: true, ignoreVary: true }).then((r) => r || caches.match('./index.html', { ignoreVary: true }))));
+    return;
+  }
+  // El resto (código, imágenes, sonidos): lo guardado y, si falta, la red
+  e.respondWith(caches.match(req, { ignoreSearch: true, ignoreVary: true }).then((hit) => hit || fetch(req).then((r) => {
+    if (r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+    return r;
+  })));
 });

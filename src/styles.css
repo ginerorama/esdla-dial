@@ -314,3 +314,30 @@ input.text:focus { outline: none; border-color: var(--gold); }
 .end-btn { width: 44px; height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center; color: #ff3b2f; border-color: rgba(192,57,43,.7); }
 .m-wait { display: block; color: #e2b85a; font-size: 13px; margin-top: 4px; animation: pulse-txt 1.6s ease-in-out infinite; }
 @keyframes pulse-txt { 50% { opacity: .5; } }
+
+/* ---------------------------------------------------------------- Partidas jugadas */
+.end-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.end-choices button { font-size: 19px; padding: 14px 0; }
+.end-choices .win { border-color: #6fd27a; color: #c9f5cf; background: linear-gradient(#1f4a2a, #15301c); }
+.end-choices .lose { border-color: #d6452f; color: #ffc2b0; background: linear-gradient(#4a1a12, #2a0f0a); }
+.h-sum { margin: 0 0 8px; color: var(--muted); font-size: 14px; }
+.win { color: #8ff08a; } .lose { color: #ff8a6b; }
+.h-list { display: flex; flex-direction: column; gap: 6px; }
+.h-item { display: flex; gap: 10px; align-items: center; text-align: left; padding: 8px 10px; font-family: var(--text-font); background: rgba(0,0,0,.25); }
+.h-item > i { font-style: normal; width: 22px; text-align: center; font-size: 16px; flex: none; }
+.h-item.win > i { color: #8ff08a; } .h-item.lose > i { color: #ff8a6b; } .h-item.quit > i { color: var(--muted); }
+.h-main { display: flex; flex-direction: column; min-width: 0; }
+.h-main b { font: normal 15px var(--title-font); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.h-main small { color: var(--muted); font-size: 12px; }
+.h-backup { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.h-backup button { font-size: 14px; }
+.h-result { text-align: center; font: 24px var(--title-font); letter-spacing: .06em; }
+.h-result.win { color: #8ff08a; text-shadow: 0 0 16px #2f9d3e; } .h-result.lose { color: #ff8a6b; text-shadow: 0 0 16px #b0301b; } .h-result.quit { color: var(--muted); }
+.h-players { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.h-players div { display: flex; flex-direction: column; align-items: center; padding: 6px 12px; border: 1px solid var(--line); border-radius: 10px; min-width: 90px; }
+.h-players span { font-size: 13px; color: var(--muted); }
+.h-players b { font: 26px var(--title-font); color: var(--threat); }
+.h-players small { font-size: 11px; color: var(--muted); }
+.h-log { max-height: 34vh; overflow-y: auto; font-size: 13px; color: #d9ccaa; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 6px 0; user-select: text; -webkit-user-select: text; }
+.h-log div { padding: 3px 0; }
+.h-log small { color: var(--muted); display: inline-block; min-width: 26px; }

@@ -145,3 +145,58 @@ export function lastSetup(): { scenario: string; players: { name: string; threat
 export function saveSetup(v: { scenario: string; players: { name: string; threat: number }[] }) {
   try { localStorage.setItem(LAST, JSON.stringify(v)); } catch { /* */ }
 }
+
+// ---------------------------------------------------------------- Historial de partidas jugadas
+export type Result = 'victoria' | 'derrota' | 'abandonada';
+export interface Played {
+  id: string;
+  scenario: string;
+  started: number;
+  ended: number;
+  result: Result;
+  rounds: number;
+  stage: number;
+  players: { name: string; startThreat: number; threat: number }[];
+  log: LogEntry[];
+}
+const HIST = 'esdla-amenaza-historial-v1';
+
+export function loadHistory(): Played[] {
+  try { const s = localStorage.getItem(HIST); return s ? JSON.parse(s) : []; } catch { return []; }
+}
+function saveHistory(h: Played[]) {
+  try { localStorage.setItem(HIST, JSON.stringify(h)); } catch { /* sin espacio */ }
+}
+export function recordGame(g: Game, result: Result): Played {
+  const p: Played = {
+    id: g.id, scenario: g.scenario, started: g.started, ended: Date.now(), result,
+    rounds: g.round, stage: g.stage,
+    players: g.players.map((x) => ({ name: x.name, startThreat: x.startThreat, threat: x.threat })),
+    log: g.log,
+  };
+  saveHistory([p, ...loadHistory().filter((x) => x.id !== p.id)]);
+  return p;
+}
+export function deletePlayed(id: string) { saveHistory(loadHistory().filter((x) => x.id !== id)); }
+
+/** Copia de seguridad: un archivo JSON con todas las partidas jugadas. */
+export function exportHistory() {
+  const blob = new Blob([JSON.stringify({ app: 'esdla-dial', version: 1, partidas: loadHistory() }, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `esdla-partidas-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+/** Añade las partidas de un archivo exportado (sin duplicar). Devuelve cuántas son nuevas. */
+export async function importHistory(file: File): Promise<number> {
+  const j = JSON.parse(await file.text());
+  const list: Played[] = Array.isArray(j) ? j : j?.partidas;
+  if (!Array.isArray(list)) throw new Error('El archivo no es un historial de partidas.');
+  const ok = list.filter((p) => p && typeof p.id === 'string' && Array.isArray(p.players) && typeof p.started === 'number');
+  const cur = loadHistory();
+  const ids = new Set(cur.map((p) => p.id));
+  const nuevos = ok.filter((p) => !ids.has(p.id));
+  saveHistory([...cur, ...nuevos].sort((a, b) => b.ended - a.ended));
+  return nuevos.length;
+}

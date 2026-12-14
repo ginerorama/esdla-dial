@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  MAX_THREAT, isOut, lastSetup, load, newGame, questDiff, reduce, save, saveSetup, totalWill,
+  MAX_THREAT, isOut, recordGame, type Result, lastSetup, load, newGame, questDiff, reduce, save, saveSetup, totalWill,
   type Action, type Game, type LogEntry,
 } from './game';
 import { HoldButton, Num, Sheet, Stepper, ThreatDial, buzz } from './ui';
 import { isMuted, play, playStat, setMuted } from './sound';
 import { AudioPanel, MusicTab, PlayerHost } from './MusicTab';
+import { History } from './History';
 import { useMusic } from './music';
 
 type Tab = 'threat' | 'quest' | 'music' | 'log';
@@ -46,6 +47,7 @@ function Play({ game, undo, setSaved }: {
 
   const doUndo = () => { buzz(); play('undo'); setSaved((s) => (s && s.undo.length ? { game: s.undo[s.undo.length - 1], undo: s.undo.slice(0, -1) } : s)); };
 
+  const finish = (r: Result) => { buzz(30); play(r === 'victoria' ? 'success' : r === 'derrota' ? 'fail' : 'tap'); recordGame(game, r); setSaved(null); };
   const endRound = () => { buzz(20); play('round'); setConfirm(null); dispatch({ t: 'endRound' }); };
 
   const tone = tab === 'quest' ? 'blue' : tab === 'threat' ? 'red' : tab === 'music' ? 'green' : 'gold';
@@ -95,8 +97,13 @@ function Play({ game, undo, setSaved }: {
       )}
       {confirm === 'end' && (
         <Sheet title="Terminar la partida" onClose={() => setConfirm(null)}>
-          <p className="note center">Se borra esta partida y vuelves a la preparación.</p>
-          <button className="wide danger" onClick={() => setSaved(null)}>Terminar y empezar otra</button>
+          <p className="note center">¿Cómo ha acabado? Se guardará en «Partidas jugadas» y volverás a la preparación.</p>
+          <div className="end-choices">
+            <button className="win" onClick={() => finish('victoria')}>★ Victoria</button>
+            <button className="lose" onClick={() => finish('derrota')}>✕ Derrota</button>
+          </div>
+          <button className="wide" onClick={() => finish('abandonada')}>Abandonada (guardar igualmente)</button>
+          <button className="wide danger" onClick={() => setSaved(null)}>Terminar sin guardar</button>
           <button className="wide ghost" onClick={() => { play('tap'); setConfirm(null); }}>Cancelar</button>
         </Sheet>
       )}
@@ -228,11 +235,20 @@ function QuestTab({ game, dispatch }: { game: Game; dispatch: (a: Action) => voi
 const LOG_ICON: Record<LogEntry['kind'], string> = { round: '◆', 'quest-ok': '✔', 'quest-bad': '▲', 'quest-tie': '=', threat: '▲', stage: '★', info: '·' };
 
 function LogTab({ log, started }: { log: LogEntry[]; started: number }) {
+  return (
+    <div className="log-tab">
+      <CurrentLog log={log} started={started} />
+      <History />
+    </div>
+  );
+}
+
+function CurrentLog({ log, started }: { log: LogEntry[]; started: number }) {
   const rounds = new Map<number, LogEntry[]>();
   for (const e of log) rounds.set(e.round, [...(rounds.get(e.round) ?? []), e]);
   const list = [...rounds.entries()].reverse();
   return (
-    <div className="log-tab">
+    <>
       {list.map(([r, es]) => (
         <section key={r} className="panel">
           <h2>Ronda {r}</h2>
@@ -246,7 +262,7 @@ function LogTab({ log, started }: { log: LogEntry[]; started: number }) {
         </section>
       ))}
       <p className="note center">Partida empezada el {new Date(started).toLocaleString('es-ES', { dateStyle: 'long', timeStyle: 'short' })}</p>
-    </div>
+    </>
   );
 }
 
@@ -302,6 +318,8 @@ function Setup({ onStart }: { onStart: (g: Game) => void }) {
       </section>
 
       <button className="primary big wide" onClick={start}>Comenzar partida</button>
+      <div style={{ height: 16 }} />
+      <History />
     </div>
   );
 }
