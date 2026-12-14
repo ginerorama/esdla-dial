@@ -10,10 +10,11 @@ import { History } from './History';
 import { useMusic } from './music';
 
 type Tab = 'threat' | 'quest' | 'music' | 'log';
-const UNDO_LIMIT = 150;
+const UNDO_LIMIT = 15;
 
 export default function App() {
-  const [saved, setSaved] = useState(load);
+  // Al abrir, se recorta también el deshacer guardado por versiones anteriores (que guardaban hasta 150 pasos)
+  const [saved, setSaved] = useState(() => { const s = load(); return s ? { ...s, undo: s.undo.slice(-UNDO_LIMIT) } : s; });
   useEffect(() => save(saved), [saved]);
 
   if (!saved) return <Setup onStart={(g) => setSaved({ game: g, undo: [] })} />;
