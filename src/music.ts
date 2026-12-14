@@ -1,0 +1,175 @@
+// Música de Melodice.org: listas de YouTube por juego de mesa, reproducidas con el reproductor oficial de YouTube.
+import { useSyncExternalStore } from 'react';
+import LOTR from './data/lotr-lcg-playlist.json';
+
+export interface Song { id: string; title: string }
+export interface Playlist { slug: string; name: string; songs: Song[] }
+export interface GameHit { id: string; label: string }
+
+export const DEFAULT_PLAYLIST: Playlist = LOTR as Playlist;
+const BASE = './melodice'; // intermediario (servidor de pruebas o regla de Netlify)
+
+// ---------------------------------------------------------------- Melodice
+export async function searchGames(term: string): Promise<GameHit[]> {
+  const r = await fetch(`${BASE}/api/autocomplete/?term=${encodeURIComponent(term)}`, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+  if (!r.ok) throw new Error('sin conexión con Melodice');
+  const j = await r.json();
+  if (!Array.isArray(j)) return [];
+  return j.map((x: { id: string; label: string }) => ({ id: x.id, label: x.label }));
+}
+
+export async function loadPlaylist(slug: string): Promise<Playlist> {
+  const r = await fetch(`${BASE}/playlist/${encodeURIComponent(slug)}/`);
+  if (!r.ok) throw new Error('sin conexión con Melodice');
+  const html = await r.text();
+  const i = html.indexOf('songs = [');
+  if (i < 0) throw new Error('Melodice no ha devuelto la lista');
+  const block = html.slice(i, html.indexOf('];', i));
+  const songs: Song[] = [];
+  const re = /'eid':\s*'([^']+)',\s*'title':\s*'((?:[^'\\]|\\.)*)'/g;
+  for (let m; (m = re.exec(block)); ) songs.push({ id: m[1], title: unescapeJs(m[2]) });
+  const name = decodeHtml(/<h1[^>]*>([^<]*)/.exec(html)?.[1]?.trim() ?? slug);
+  return { slug, name, songs };
+}
+
+function unescapeJs(s: string) {
+  return decodeHtml(s.replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\x([0-9a-fA-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\(.)/g, '$1'));
+}
+function decodeHtml(s: string) {
+  const t = document.createElement('textarea');
+  t.innerHTML = s;
+  return t.value;
+}
+
+// ---------------------------------------------------------------- Estado (se recuerda entre sesiones)
+export interface MusicState {
+  playlist: Playlist;
+  index: number;      // pista seleccionada (-1 = ninguna)
+  playing: boolean;
+  started: boolean;   // ya se ha creado el reproductor
+  shuffle: boolean;
+  error: string | null;
+  failed: Record<string, true>; // vídeos que YouTube no deja reproducir aquí
+}
+const KEY = 'esdla-amenaza-musica-v1';
+function initial(): MusicState {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) ?? 'null');
+    if (s?.playlist?.songs?.length) return { playlist: s.playlist, index: s.index ?? -1, shuffle: !!s.shuffle, playing: false, started: false, error: null, failed: s.failed ?? {} };
+  } catch { /* */ }
+  return { playlist: DEFAULT_PLAYLIST, index: -1, playing: false, started: false, shuffle: false, error: null, failed: {} };
+}
+let state = initial();
+const subs = new Set<() => void>();
+function set(p: Partial<MusicState>) {
+  state = { ...state, ...p };
+  try { localStorage.setItem(KEY, JSON.stringify({ playlist: state.playlist, index: state.index, shuffle: state.shuffle, failed: state.failed })); } catch { /* */ }
+  subs.forEach((f) => f());
+}
+export function useMusic() {
+  return useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => state);
+}
+
+// ---------------------------------------------------------------- Reproductor de YouTube
+interface YTPlayer {
+  loadVideoById(id: string): void; playVideo(): void; pauseVideo(): void; destroy(): void;
+}
+declare global {
+  interface Window { YT?: { Player: new (el: HTMLElement, o: object) => YTPlayer; PlayerState: Record<string, number> }; onYouTubeIframeAPIReady?: () => void }
+}
+
+let player: YTPlayer | null = null;
+let ready: Promise<YTPlayer> | null = null;
+let host: HTMLElement | null = null;
+
+/** El contenedor fijo donde vive el reproductor (lo crea App una sola vez). */
+export function setPlayerHost(el: HTMLElement | null) { host = el; }
+
+function loadApi(): Promise<void> {
+  if (window.YT?.Player) return Promise.resolve();
+  return new Promise((res, rej) => {
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => { prev?.(); res(); };
+    const s = document.createElement('script');
+    s.src = 'https://www.youtube.com/iframe_api';
+    s.onerror = () => rej(new Error('No se puede cargar YouTube (¿sin conexión?)'));
+    document.head.append(s);
+  });
+}
+
+function getPlayer(firstId: string): Promise<YTPlayer> {
+  if (ready) return ready;
+  ready = loadApi().then(() => new Promise<YTPlayer>((res) => {
+    const div = document.createElement('div');
+    host!.append(div);
+    const p = new window.YT!.Player(div, {
+      width: '100%', height: '100%', videoId: firstId,
+      playerVars: { playsinline: 1, rel: 0, modestbranding: 1, autoplay: 1 },
+      events: {
+        onReady: () => { player = p; p.playVideo(); res(p); },
+        onStateChange: (e: { data: number }) => {
+          if (e.data === 1) {
+            const id = state.playlist.songs[state.index]?.id;
+            const failed = { ...state.failed };
+            if (id) delete failed[id]; // ahora sí se puede
+            set({ playing: true, error: null, failed });
+          }
+          else if (e.data === 2) set({ playing: false });
+          else if (e.data === 0) step(1);
+        },
+        // Vídeo borrado o que no se puede insertar: se salta al siguiente
+        // Vídeo que no se puede reproducir aquí: se marca y se salta enseguida, en la misma dirección
+        onError: () => {
+          const id = state.playlist.songs[state.index]?.id;
+          if (id) set({ failed: { ...state.failed, [id]: true } });
+          setTimeout(() => step(lastDir), 150);
+        },
+      },
+    });
+  }));
+  ready.catch((e) => { ready = null; set({ error: String(e.message ?? e), playing: false }); });
+  return ready;
+}
+
+export async function playIndex(i: number) {
+  const songs = state.playlist.songs;
+  if (!songs.length) return;
+  const idx = ((i % songs.length) + songs.length) % songs.length;
+  set({ index: idx, started: true, error: null });
+  const id = songs[idx].id;
+  if (player) { player.loadVideoById(id); return; }
+  await getPlayer(id);
+}
+
+export function toggle() {
+  if (!player) { void playIndex(state.index < 0 ? 0 : state.index); return; }
+  if (state.playing) player.pauseVideo(); else player.playVideo();
+}
+
+let lastDir = 1;
+/** Avanza (dir = 1) o retrocede (dir = -1) saltando las pistas que ya sabemos que fallan. */
+function step(dir: 1 | -1 | number) {
+  lastDir = dir < 0 ? -1 : 1;
+  const songs = state.playlist.songs, n = songs.length;
+  if (!n) return;
+  const ok = (k: number) => !state.failed[songs[k].id];
+  if (!songs.some((_, k) => ok(k))) { set({ error: 'Ninguna pista de esta lista se puede reproducir aquí.', playing: false }); return; }
+  let k = state.index;
+  if (state.shuffle && dir > 0 && n > 1) {
+    const cands = songs.map((_, j) => j).filter((j) => j !== state.index && ok(j));
+    k = cands.length ? cands[Math.floor(Math.random() * cands.length)] : state.index;
+  } else {
+    do { k = (((k + lastDir) % n) + n) % n; } while (!ok(k) && k !== state.index);
+  }
+  void playIndex(k);
+}
+export const next = () => step(1);
+export const prev = () => step(-1);
+export const toggleShuffle = () => set({ shuffle: !state.shuffle });
+
+/** Cambia de lista; si había música sonando, sigue con la primera pista de la nueva. */
+export function choosePlaylist(p: Playlist) {
+  const wasPlaying = state.playing;
+  set({ playlist: p, index: -1 });
+  if (wasPlaying && p.songs.length) void playIndex(0);
+}

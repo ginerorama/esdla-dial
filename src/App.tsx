@@ -1,0 +1,307 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  MAX_THREAT, isOut, lastSetup, load, newGame, questDiff, reduce, save, saveSetup, totalWill,
+  type Action, type Game, type LogEntry,
+} from './game';
+import { HoldButton, Num, Sheet, Stepper, ThreatDial, buzz } from './ui';
+import { isMuted, play, playStat, setMuted } from './sound';
+import { AudioPanel, MusicTab, PlayerHost } from './MusicTab';
+import { useMusic } from './music';
+
+type Tab = 'threat' | 'quest' | 'music' | 'log';
+const UNDO_LIMIT = 150;
+
+export default function App() {
+  const [saved, setSaved] = useState(load);
+  useEffect(() => save(saved), [saved]);
+
+  if (!saved) return <Setup onStart={(g) => setSaved({ game: g, undo: [] })} />;
+  return <Play game={saved.game} undo={saved.undo} setSaved={setSaved} />;
+}
+
+// ======================================================================== Partida
+function Play({ game, undo, setSaved }: {
+  game: Game; undo: Game[]; setSaved: React.Dispatch<React.SetStateAction<ReturnType<typeof load>>>;
+}) {
+  const [tab, setTab] = useState<Tab>('threat');
+  const [confirm, setConfirm] = useState<'round' | 'end' | null>(null);
+  useEffect(() => { if (confirm) play('open'); }, [confirm]);
+
+  // Suena cuando un jugador llega a 50 de amenaza
+  const outCount = game.players.filter(isOut).length;
+  const prevOut = useRef(outCount);
+  useEffect(() => {
+    if (outCount > prevOut.current) setTimeout(() => play('eliminated'), 250);
+    prevOut.current = outCount;
+  }, [outCount]);
+
+  const dispatch = useCallback((a: Action) => {
+    setSaved((s) => {
+      if (!s) return s;
+      const next = reduce(s.game, a);
+      if (next === s.game) return s;
+      return { game: next, undo: [...s.undo, s.game].slice(-UNDO_LIMIT) };
+    });
+  }, [setSaved]);
+
+  const doUndo = () => { buzz(); play('undo'); setSaved((s) => (s && s.undo.length ? { game: s.undo[s.undo.length - 1], undo: s.undo.slice(0, -1) } : s)); };
+
+  const endRound = () => { buzz(20); play('round'); setConfirm(null); dispatch({ t: 'endRound' }); };
+
+  const tone = tab === 'quest' ? 'blue' : tab === 'threat' ? 'red' : tab === 'music' ? 'green' : 'gold';
+
+  return (
+    <>
+    <PlayerHost />
+    <div className={`app tone-${tone}`}>
+      <Fog />
+      <header className="top">
+        <AudioBtn onOpenList={() => setTab('music')} />
+        <div className="round">
+          <small>{game.scenario || 'Partida'}</small>
+          <b>Ronda <Num value={game.round} /></b>
+        </div>
+        <div className="top-right">
+          <button className="undo-btn" onClick={doUndo} disabled={!undo.length} aria-label="Deshacer">↶</button>
+          <button className="end-btn" onClick={() => { buzz(); setConfirm('end'); }} aria-label="Terminar partida">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+      </header>
+
+      <main className={`content ${tab === 'music' ? 'fixed' : ''}`}>
+        {tab === 'threat' && <ThreatTab game={game} dispatch={dispatch} onEndRound={() => setConfirm('round')} />}
+        {tab === 'quest' && <QuestTab game={game} dispatch={dispatch} />}
+        {tab === 'music' && <MusicTab />}
+        {tab === 'log' && <LogTab log={game.log} started={game.started} />}
+      </main>
+
+      <div className="dock">
+      <nav className="tabs">
+        <TabBtn on={tab === 'threat'} onClick={() => setTab('threat')} icon={<img src="./img/ring.png" alt="" />} label="Amenaza" />
+        <TabBtn on={tab === 'quest'} onClick={() => setTab('quest')} icon={<img src="./img/mision.svg" alt="" />} label="Misión" />
+        <TabBtn on={tab === 'music'} onClick={() => setTab('music')} icon={<span className="ico">♫</span>} label="Música" />
+        <TabBtn on={tab === 'log'} onClick={() => setTab('log')} icon={<span className="ico">☰</span>} label="Registro" />
+      </nav>
+      </div>
+
+
+      {confirm === 'round' && (
+        <Sheet title={`Terminar la ronda ${game.round}`} onClose={() => setConfirm(null)}>
+          <p className="note center">Cada jugador sube 1 de amenaza y empieza la ronda {game.round + 1}.</p>
+          <button className="wide primary big" onClick={endRound}>Fin de ronda · +1 amenaza</button>
+          <button className="wide ghost" onClick={() => { play('tap'); setConfirm(null); }}>Cancelar</button>
+        </Sheet>
+      )}
+      {confirm === 'end' && (
+        <Sheet title="Terminar la partida" onClose={() => setConfirm(null)}>
+          <p className="note center">Se borra esta partida y vuelves a la preparación.</p>
+          <button className="wide danger" onClick={() => setSaved(null)}>Terminar y empezar otra</button>
+          <button className="wide ghost" onClick={() => { play('tap'); setConfirm(null); }}>Cancelar</button>
+        </Sheet>
+      )}
+    </div>
+    </>
+  );
+}
+
+function TabBtn({ on, onClick, icon, label }: { on: boolean; onClick: () => void; icon: React.ReactNode; label: string }) {
+  return (
+    <button className={on ? 'on' : ''} onClick={() => { buzz(); if (!on) play('tab'); onClick(); }}>
+      <span className="tab-ico">{icon}</span>
+      <span>{label}</span>
+    </button>
+  );
+}
+
+function Fog() {
+  return <div className="fog"><i /><i /><i /></div>;
+}
+
+/** Activar o silenciar los efectos de sonido. */
+/** Botón de audio: abre el panel con los efectos de sonido y los controles de la música. */
+function AudioBtn({ onOpenList }: { onOpenList: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [m, setM] = useState(isMuted);
+  const music = useMusic();
+  const toggleSfx = () => { const v = !m; setMuted(v); setM(v); buzz(); if (!v) play('tap'); };
+  return (
+    <>
+      <button className={`mute-btn ${music.playing ? 'playing' : ''}`} onClick={() => { buzz(); play('open'); setOpen(true); }} aria-label="Audio">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" fillOpacity=".25" />
+          {m && !music.playing ? <path d="M16.5 9.5l5 5M21.5 9.5l-5 5" /> : <><path d="M16 9a4 4 0 0 1 0 6" /><path d="M18.5 6.5a7.5 7.5 0 0 1 0 11" /></>}
+        </svg>
+      </button>
+      {open && (
+        <Sheet title="Audio" onClose={() => setOpen(false)}>
+          <button className={`wide sfx-toggle ${m ? '' : 'on'}`} onClick={toggleSfx}>
+            Efectos de sonido <b>{m ? 'Desactivados' : 'Activados'}</b>
+          </button>
+          <AudioPanel onOpenList={() => { setOpen(false); onOpenList(); }} />
+          <button className="wide ghost" onClick={() => setOpen(false)}>Cerrar</button>
+        </Sheet>
+      )}
+    </>
+  );
+}
+
+// ------------------------------------------------------------------------ Amenaza
+function ThreatTab({ game, dispatch, onEndRound }: { game: Game; dispatch: (a: Action) => void; onEndRound: () => void }) {
+  const solo = game.players.length === 1;
+  return (
+    <div className={`threat-tab ${solo ? 'solo' : 'multi'}`}>
+      {game.players.map((p) => {
+        const out = isOut(p);
+        return (
+          <section key={p.id} className={`pcard ${out ? 'out' : ''}`}>
+            <ThreatDial value={p.threat} />
+            <div className="threat-btns">
+              <HoldButton label="Restar amenaza" className="tb minus" onStep={() => { playStat('threat', false, p.threat - 1); dispatch({ t: 'threat', player: p.id, delta: -1 }); }} disabled={p.threat <= 0}>−</HoldButton>
+              <div className="bar"><i style={{ width: `${Math.min(100, (p.threat / MAX_THREAT) * 100)}%` }} /></div>
+              <HoldButton label="Sumar amenaza" className="tb plus" onStep={() => { playStat('threat', true, p.threat + 1); dispatch({ t: 'threat', player: p.id, delta: 1 }); }}>+</HoldButton>
+            </div>
+            {out && <div className="out-tag">Eliminado · amenaza {MAX_THREAT}</div>}
+          </section>
+        );
+      })}
+      <button className="wide end-round" onClick={() => { buzz(); onEndRound(); }}>Fin de ronda <small>+1 amenaza a cada jugador</small></button>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------------ Misión
+function QuestTab({ game, dispatch }: { game: Game; dispatch: (a: Action) => void }) {
+  const w = totalWill(game);
+  const d = questDiff(game);
+  const res = d > 0 ? `Éxito · +${d} de progreso` : d < 0 ? `Fracaso · +${-d} de amenaza${game.players.length > 1 ? ' a cada jugador' : ''}` : 'Empate · no pasa nada';
+  const qp = game.questPoints;
+  const done = qp > 0 && game.progress >= qp;
+  return (
+    <div className="quest-tab">
+      <section className={`versus ${d > 0 ? 'good' : d < 0 ? 'bad' : ''}`}>
+        <div className="vs-side will"><Num value={w} /><small>Voluntad</small></div>
+        <div className="vs-mid">vs</div>
+        <div className="vs-side threat"><Num value={game.staging} /><small>Amenaza</small></div>
+        <div className="vs-res">{res}</div>
+      </section>
+
+      <div className="quest-grid">
+        <section className="panel">
+          <h2>Voluntad</h2>
+          {game.players.map((p) => (
+            <div key={p.id} className={`row stack ${isOut(p) ? 'out' : ''}`}>
+              {game.players.length > 1 && <span className="row-name">{p.name}</span>}
+              <Stepper label="voluntad" tone="will" value={p.will} onChange={(delta) => dispatch({ t: 'will', player: p.id, delta })} />
+            </div>
+          ))}
+        </section>
+
+        <section className="panel">
+          <h2>Amenaza</h2>
+          <div className="row stack">
+            <Stepper label="amenaza del área de preparación" tone="threat" value={game.staging} onChange={(delta) => dispatch({ t: 'staging', delta })} />
+          </div>
+        </section>
+      </div>
+
+      <section className={`panel stage ${done ? 'done' : ''}`}>
+        <h2>Etapa {game.stage} de la misión</h2>
+        <div className="row">
+          <span className="row-name">Puntos de misión</span>
+          <Stepper label="puntos de misión" value={qp} onChange={(delta) => dispatch({ t: 'questPoints', delta })} />
+        </div>
+        <div className="row">
+          <span className="row-name">Progreso</span>
+          <Stepper label="progreso" tone="prog" value={game.progress} onChange={(delta) => dispatch({ t: 'progress', delta })} />
+        </div>
+        {qp > 0 && <div className="bar prog"><i style={{ width: `${Math.min(100, (game.progress / qp) * 100)}%` }} /></div>}
+        <button className={`wide ${done ? 'gold' : 'ghost'}`} onClick={() => { buzz(20); play('stage'); dispatch({ t: 'advanceStage' }); }}>
+          {done ? '★ ¡Etapa completada! Avanzar' : 'Avanzar a la siguiente etapa'}
+        </button>
+      </section>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------------ Registro
+const LOG_ICON: Record<LogEntry['kind'], string> = { round: '◆', 'quest-ok': '✔', 'quest-bad': '▲', 'quest-tie': '=', threat: '▲', stage: '★', info: '·' };
+
+function LogTab({ log, started }: { log: LogEntry[]; started: number }) {
+  const rounds = new Map<number, LogEntry[]>();
+  for (const e of log) rounds.set(e.round, [...(rounds.get(e.round) ?? []), e]);
+  const list = [...rounds.entries()].reverse();
+  return (
+    <div className="log-tab">
+      {list.map(([r, es]) => (
+        <section key={r} className="panel">
+          <h2>Ronda {r}</h2>
+          {es.filter((e) => e.kind !== 'round').reverse().map((e, i) => (
+            <div key={i} className={`log-line ${e.kind}`}>
+              <i>{LOG_ICON[e.kind]}</i>
+              <span>{e.text}</span>
+            </div>
+          ))}
+          {es.every((e) => e.kind === 'round') && <p className="hint">Sin novedades todavía.</p>}
+        </section>
+      ))}
+      <p className="note center">Partida empezada el {new Date(started).toLocaleString('es-ES', { dateStyle: 'long', timeStyle: 'short' })}</p>
+    </div>
+  );
+}
+
+// ======================================================================== Preparación
+function Setup({ onStart }: { onStart: (g: Game) => void }) {
+  const last = lastSetup();
+  const [scenario, setScenario] = useState(last?.scenario ?? '');
+  const [players, setPlayers] = useState(last?.players ?? [{ name: 'Jugador 1', threat: 28 }]);
+
+  const setCount = (n: number) => {
+    buzz(); play('tap');
+    setPlayers((ps) => Array.from({ length: n }, (_, i) => ps[i] ?? { name: `Jugador ${i + 1}`, threat: 28 }));
+  };
+  const upd = (i: number, v: Partial<{ name: string; threat: number }>) => setPlayers((ps) => ps.map((p, j) => (j === i ? { ...p, ...v } : p)));
+
+  const start = () => {
+    buzz(20); play('start');
+    const ps = players.map((p, i) => ({ name: p.name.trim() || `Jugador ${i + 1}`, threat: p.threat }));
+    saveSetup({ scenario: scenario.trim(), players: ps });
+    onStart(newGame(scenario.trim(), ps));
+  };
+
+  return (
+    <div className="setup">
+      <div className="banner">
+        <img src="./img/portada.jpg" alt="" />
+        <div className="banner-text">
+          <small>El Señor de los Anillos · LCG</small>
+          <h1>Amenaza y voluntad</h1>
+        </div>
+      </div>
+
+      <section className="panel">
+        <h2>Escenario</h2>
+        <input className="text" placeholder="Ej.: Pasaje por el Bosque Negro" value={scenario} onChange={(e) => setScenario(e.target.value)} />
+      </section>
+
+      <section className="panel">
+        <h2>Jugadores</h2>
+        <div className="seg">
+          {[1, 2, 3, 4].map((n) => <button key={n} className={players.length === n ? 'sel' : ''} onClick={() => setCount(n)}>{n}</button>)}
+        </div>
+        {players.map((p, i) => (
+          <div key={i} className="setup-player">
+            <input className="text" value={p.name} onChange={(e) => upd(i, { name: e.target.value })} aria-label={`Nombre del jugador ${i + 1}`} />
+            <div className="row">
+              <span className="row-name">Amenaza inicial</span>
+              <Stepper label="amenaza inicial" tone="threat" value={p.threat} onChange={(d) => upd(i, { threat: Math.max(0, Math.min(49, p.threat + d)) })} />
+            </div>
+          </div>
+        ))}
+        <p className="hint">La amenaza inicial es la suma del coste de amenaza de tus héroes.</p>
+      </section>
+
+      <button className="primary big wide" onClick={start}>Comenzar partida</button>
+    </div>
+  );
+}

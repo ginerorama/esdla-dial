@@ -1,0 +1,89 @@
+import { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
+import { MAX_THREAT } from './game';
+import { playStat, type Stat } from './sound';
+
+export const buzz = (ms = 8) => { try { navigator.vibrate?.(ms); } catch { /* iOS no vibra */ } };
+
+/** Botón que repite la acción mientras se mantiene pulsado. */
+export function HoldButton({ onStep, className, children, label, disabled }: {
+  onStep: () => void; className?: string; children: React.ReactNode; label: string; disabled?: boolean;
+}) {
+  const timer = useRef<number>();
+  const step = useRef(onStep);
+  step.current = onStep;
+  const stop = () => { window.clearTimeout(timer.current); timer.current = undefined; };
+  useEffect(() => stop, []);
+  const start = (e: React.PointerEvent) => {
+    if (disabled || e.button > 0) return;
+    e.preventDefault();
+    step.current(); buzz();
+    let delay = 420;
+    const loop = () => { step.current(); buzz(4); delay = Math.max(70, delay * 0.8); timer.current = window.setTimeout(loop, delay); };
+    timer.current = window.setTimeout(loop, delay);
+  };
+  return (
+    <button type="button" className={className} aria-label={label} disabled={disabled}
+      onPointerDown={start} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}
+      onContextMenu={(e) => e.preventDefault()}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onStep(); } }}>
+      {children}
+    </button>
+  );
+}
+
+/** Número con − y + a los lados. */
+export function Stepper({ value, onChange, min = 0, tone, size = 'md', label }: {
+  value: number; onChange: (delta: number) => void; min?: number; tone?: Exclude<Stat, 'quest'>; size?: 'md' | 'lg'; label: string;
+}) {
+  return (
+    <div className={`stepper ${size} ${tone ?? ''}`}>
+      <HoldButton label={`Restar ${label}`} onStep={() => { playStat(tone ?? 'quest', false, value - 1); onChange(-1); }} disabled={value <= min}>−</HoldButton>
+      <Num value={value} />
+      <HoldButton label={`Sumar ${label}`} onStep={() => { playStat(tone ?? 'quest', true, value + 1); onChange(1); }}>+</HoldButton>
+    </div>
+  );
+}
+
+/** Hacia dónde cambió el número en este render ('up' / 'down'), para animarlo. */
+function useDirection(v: number) {
+  const prev = useRef(v);
+  const dir = useRef('');
+  if (v !== prev.current) { dir.current = v > prev.current ? 'up' : 'down'; prev.current = v; }
+  return dir.current;
+}
+
+/** Número que «late» hacia arriba o hacia abajo cuando cambia. */
+export function Num({ value, className }: { value: number; className?: string }) {
+  const dir = useDirection(value);
+  return <b key={value} className={`num ${dir} ${className ?? ''}`}>{value}</b>;
+}
+
+/** El dial de amenaza, como el de la caja: decenas a la izquierda y unidades a la derecha. */
+export function ThreatDial({ value, onTap }: { value: number; onTap?: () => void }) {
+  const t = Math.max(0, Math.min(99, value));
+  const dir = useDirection(t);
+  const cls = t >= MAX_THREAT ? 'dead' : t >= 40 ? 'danger' : '';
+  return (
+    <div className={`dial ${cls}`} onClick={onTap} role="img" aria-label={`Amenaza ${t}`}>
+      <img src="./img/amenaza.png" alt="" draggable={false} />
+      <span key={`a${t}`} className={`digit tens ${dir}`}>{Math.floor(t / 10)}</span>
+      <span key={`b${t}`} className={`digit units ${dir}`}>{t % 10}</span>
+    </div>
+  );
+}
+
+/** Hoja que sube desde abajo, para menús y confirmaciones. */
+export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+  // Se monta en <body> para quedar por encima de todo, se abra desde donde se abra
+  return createPortal(
+    <div className="sheet-bg" onClick={onClose}>
+      <div className="sheet" onClick={(e) => e.stopPropagation()}>
+        <div className="sheet-grip" />
+        <h3>{title}</h3>
+        {children}
+      </div>
+    </div>,
+    document.body,
+  );
+}
