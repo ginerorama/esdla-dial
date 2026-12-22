@@ -1,15 +1,20 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { type Deck, type DeckCard, SPHERE_ES, TYPE_ES, cardImage, deckSize } from './ringsdb';
 import { Sheet, buzz } from './ui';
 
 /** Un mazo de RingsDB: héroes con su imagen y el resto de cartas agrupadas por tipo. */
 export function DeckView({ deck }: { deck: Deck }) {
-  const [card, setCard] = useState<DeckCard | null>(null);
+  const [at, setAt] = useState<number | null>(null); // carta abierta (posición en el orden del mazo)
   const groups = new Map<string, DeckCard[]>();
   for (const c of deck.cards) groups.set(c.type, [...(groups.get(c.type) ?? []), c]);
-  const open = (c: DeckCard) => { buzz(); setCard(c); };
   const ORDER = Object.keys(TYPE_ES);
   const sorted = [...groups].sort((x, y) => (ORDER.indexOf(x[0]) + 99) % 99 - (ORDER.indexOf(y[0]) + 99) % 99);
+  // Todas las cartas en el orden en que se ven, para pasar de una a otra con las flechas
+  const flat = [...deck.heroes, ...sorted.flatMap(([, l]) => l), ...deck.side];
+  const open = (c: DeckCard) => { buzz(); setAt(flat.indexOf(c)); };
+  const move = (d: number) => { buzz(); setAt((i) => (i === null ? i : (i + d + flat.length) % flat.length)); };
+  const card = at === null ? null : flat[at];
+  const touch = useRef<number | null>(null);
 
   return (
     <div className="deck-view">
@@ -50,10 +55,23 @@ export function DeckView({ deck }: { deck: Deck }) {
         </div>
       )}
       {card && (
-        <Sheet title={card.name} onClose={() => setCard(null)}>
-          <img className="card-big" src={cardImage(card.code)} alt={card.name} onError={(e) => { e.currentTarget.replaceWith(Object.assign(document.createElement('p'), { className: 'note center', textContent: 'La imagen necesita conexión.' })); }} />
+        <Sheet title={card.name} onClose={() => setAt(null)}>
+          <div className="card-nav"
+            onTouchStart={(e) => { touch.current = e.touches[0].clientX; }}
+            onTouchEnd={(e) => {
+              const x0 = touch.current; touch.current = null;
+              if (x0 === null) return;
+              const dx = e.changedTouches[0].clientX - x0;
+              if (Math.abs(dx) > 50) move(dx < 0 ? 1 : -1);
+            }}>
+            <button className="card-arrow" onClick={() => move(-1)} aria-label="Carta anterior">‹</button>
+            <img key={card.code} className="card-big" src={cardImage(card.code)} alt={card.name}
+              onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} />
+            <button className="card-arrow" onClick={() => move(1)} aria-label="Carta siguiente">›</button>
+          </div>
+          <p className="note center">{at! + 1} / {flat.length} · {card.qty}× · {TYPE_ES[card.type] ?? card.type} · {SPHERE_ES[card.sphere] ?? card.sphere}</p>
           <a className="wide link-btn" href={`https://ringsdb.com/card/${card.code}`} target="_blank" rel="noreferrer">Ver la carta en RingsDB ↗</a>
-          <button className="wide ghost" onClick={() => setCard(null)}>Cerrar</button>
+          <button className="wide ghost" onClick={() => setAt(null)}>Cerrar</button>
         </Sheet>
       )}
     </div>

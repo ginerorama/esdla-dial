@@ -382,5 +382,8 @@ input.text:focus { outline: none; border-color: var(--gold); }
 .sph-lore { border-left-color: #3f9e4a; } .sph-neutral { border-left-color: #9a9a9a; } .sph-baggins { border-left-color: #d4a72c; } .sph-fellowship { border-left-color: #c97c2b; }
 .deck-heroes .hero.sph-leadership { border-color: #a34fb7; } .deck-heroes .hero.sph-tactics { border-color: #c0392b; } .deck-heroes .hero.sph-spirit { border-color: #3a9bd9; }
 .deck-heroes .hero.sph-lore { border-color: #3f9e4a; } .deck-heroes .hero.sph-neutral { border-color: #9a9a9a; }
-.card-big { display: block; width: min(100%, 320px); margin: 0 auto; border-radius: 12px; }
+.card-nav { display: flex; align-items: center; justify-content: center; gap: 6px; touch-action: pan-y; }
+.card-big { display: block; width: min(calc(100% - 92px), 320px); aspect-ratio: 5 / 7; object-fit: contain; border-radius: 12px; background: rgba(0,0,0,.3); }
+.card-arrow { flex: none; width: 40px; height: 64px; border-radius: 10px; border: 1px solid var(--line); background: rgba(0,0,0,.35); color: var(--gold); font-size: 34px; line-height: 1; }
+.card-arrow:active { background: rgba(201,162,39,.2); }
 .h-players .h-deck { font-size: 11px; }
