@@ -110,16 +110,14 @@ button.wide { width: 100%; display: block; }
 .pcard.out .dial { filter: grayscale(.7) brightness(.6); }
 .out-tag { margin-top: 10px; text-align: center; font-family: var(--title-font); color: #ff8a6b; letter-spacing: .1em; text-transform: uppercase; }
 
-.dial { position: relative; width: 100%; max-width: 520px; margin: 0 auto; }
+.dial { position: relative; width: 100%; max-width: 520px; margin: 0 auto; container-type: inline-size; }
 .dial img { width: 100%; display: block; filter: drop-shadow(0 6px 14px rgba(0,0,0,.8)); pointer-events: none; }
 .dial .digit {
   position: absolute; top: 49.4%; transform: translate(-50%, -50%);
   width: 10.5%; height: 22%; display: flex; align-items: center; justify-content: center;
   background: radial-gradient(#2a120c, #120807 75%); border-radius: 4px;
-  font: bold clamp(22px, 8vw, 46px) Georgia, serif; color: #ffcf7a; text-shadow: 0 0 8px #ff7a1a, 0 0 2px #000;
+  font: bold 7.6cqw/1 Georgia, serif; /* proporcional al dial: siempre cabe en su casilla */ color: #ffcf7a; text-shadow: 0 0 8px #ff7a1a, 0 0 2px #000;
 }
-.solo .dial .digit { font-size: clamp(26px, 9.5vw, 52px); }
-.multi .dial .digit { font-size: clamp(20px, 7vw, 34px); }
 .dial .tens { left: 41.6%; }
 .dial .units { left: 58.2%; }
 .dial .digit.up { animation: d-up .5s ease-out; }
