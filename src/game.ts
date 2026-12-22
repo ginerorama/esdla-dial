@@ -1,4 +1,5 @@
 // Estado de la partida y reglas de amenaza, misión y rondas.
+import type { Deck } from './ringsdb';
 
 export const MAX_THREAT = 50;
 
@@ -7,7 +8,7 @@ export interface Player {
   name: string;
   threat: number;
   startThreat: number;
-  deck?: string; // mazo con el que juega (opcional)
+  deck?: Deck | string; // mazo de RingsDB (copia guardada); texto en partidas antiguas
   will: number; // voluntad comprometida en la misión en curso
 }
 
@@ -43,10 +44,10 @@ export type Action =
 const uid = () => Math.random().toString(36).slice(2, 10);
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
-export function newGame(scenario: string, players: { name: string; threat: number; deck?: string }[]): Game {
+export function newGame(scenario: string, players: { name: string; threat: number; deck?: Deck }[]): Game {
   return {
     id: uid(), started: Date.now(), scenario,
-    players: players.map((p) => ({ id: uid(), name: p.name, deck: p.deck || undefined, threat: p.threat, startThreat: p.threat, will: 0 })),
+    players: players.map((p) => ({ id: uid(), name: p.name, deck: p.deck, threat: p.threat, startThreat: p.threat, will: 0 })),
     round: 1, staging: 0, progress: 0, questPoints: 0, stage: 1,
     log: [{ round: 1, kind: 'round', text: 'Comienza la partida · Ronda 1' }],
   };
@@ -140,10 +141,10 @@ export function save(s: Saved | null) {
   try { if (s) localStorage.setItem(KEY, JSON.stringify(s)); else localStorage.removeItem(KEY); } catch { /* sin espacio */ }
 }
 /** Recuerda los jugadores de la última partida para rellenar la preparación. */
-export function lastSetup(): { scenario: string; players: { name: string; threat: number; deck?: string }[] } | null {
+export function lastSetup(): { scenario: string; players: { name: string; threat: number; deck?: Deck }[] } | null {
   try { const s = localStorage.getItem(LAST); return s ? JSON.parse(s) : null; } catch { return null; }
 }
-export function saveSetup(v: { scenario: string; players: { name: string; threat: number; deck?: string }[] }) {
+export function saveSetup(v: { scenario: string; players: { name: string; threat: number; deck?: Deck }[] }) {
   try { localStorage.setItem(LAST, JSON.stringify(v)); } catch { /* */ }
 }
 
@@ -157,7 +158,7 @@ export interface Played {
   result: Result;
   rounds: number; // rondas (turnos) que duró
   stage: number;
-  players: { name: string; deck?: string; startThreat: number; threat: number }[]; // threat = amenaza final
+  players: { name: string; deck?: Deck | string; startThreat: number; threat: number }[]; // threat = amenaza final
   log: LogEntry[];
 }
 const HIST = 'esdla-amenaza-historial-v1';

@@ -1,6 +1,10 @@
 import { useRef, useState } from 'react';
 import { deletePlayed, exportHistory, importHistory, loadHistory, type Played } from './game';
 import { Sheet, buzz } from './ui';
+import { DeckView } from './Decks';
+import type { Deck } from './ringsdb';
+
+const deckName = (d?: Deck | string) => (typeof d === 'string' ? d : d?.name);
 
 const RES: Record<Played['result'], { label: string; cls: string; icon: string }> = {
   victoria: { label: 'Victoria', cls: 'win', icon: '★' },
@@ -19,6 +23,7 @@ export function History() {
   const [open, setOpen] = useState<Played | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [sure, setSure] = useState(false); // borrar pide un segundo toque
+  const [deck, setDeck] = useState<Deck | null>(null);
   const file = useRef<HTMLInputElement>(null);
   const refresh = () => setList(loadHistory());
 
@@ -46,7 +51,7 @@ export function History() {
             <span className="h-main">
               <b>{p.scenario || 'Partida sin escenario'}</b>
               <small>{fecha(p.ended)} · {pl(p.rounds, 'turno')} · amenaza final {p.players.map((x) => x.threat).join(' / ')}</small>
-              {p.players.some((x) => x.deck) && <small className="h-decks">{p.players.map((x) => x.deck || '—').join(' · ')}</small>}
+              {p.players.some((x) => x.deck) && <small className="h-decks">{p.players.map((x) => deckName(x.deck) || '—').join(' · ')}</small>}
             </span>
           </button>
         ))}
@@ -66,7 +71,13 @@ export function History() {
           <div className="h-stats"><div><b>{open.rounds}</b><small>{open.rounds === 1 ? 'turno' : 'turnos'}</small></div><div><b>{open.players.map((x) => x.threat).join(' / ')}</b><small>amenaza final</small></div></div>
           <div className="h-players">
             {open.players.map((x, i) => (
-              <div key={i}><span>{x.name}{x.deck && <small className="h-deck">Mazo: {x.deck}</small>}</span><b>{x.threat}</b><small>amenaza final · empezó en {x.startThreat}</small></div>
+              <div key={i}>
+                <span>{x.name}</span>
+                {x.deck && (typeof x.deck === 'object'
+                  ? <button className="h-deck" onClick={() => { buzz(); setDeck(x.deck as Deck); }}>{x.deck.name} ›</button>
+                  : <small className="h-deck">Mazo: {x.deck}</small>)}
+                <b>{x.threat}</b><small>amenaza final · empezó en {x.startThreat}</small>
+              </div>
             ))}
           </div>
           <div className="h-log">
@@ -77,6 +88,12 @@ export function History() {
             deletePlayed(open.id); setOpen(null); setSure(false); refresh();
           }}>{sure ? 'Pulsa otra vez para borrarla definitivamente' : 'Borrar del historial'}</button>
           <button className="wide ghost" onClick={() => { setOpen(null); setSure(false); }}>Cerrar</button>
+        </Sheet>
+      )}
+      {deck && (
+        <Sheet title="Mazo" onClose={() => setDeck(null)}>
+          <DeckView deck={deck} />
+          <button className="wide ghost" onClick={() => setDeck(null)}>Cerrar</button>
         </Sheet>
       )}
     </section>

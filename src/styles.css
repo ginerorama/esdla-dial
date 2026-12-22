@@ -70,7 +70,7 @@ button.wide { width: 100%; display: block; }
 
 /* ---------------------------------------------------------------- Contenido y pestañas */
 .content { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 14px 14px 24px; }
-.tabs { display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 8px calc(6px + var(--safe-b)); background: rgba(8,7,5,.9); border-top: 1px solid var(--line); backdrop-filter: blur(8px); }
+.tabs { display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px calc(6px + var(--safe-b)); background: rgba(8,7,5,.9); border-top: 1px solid var(--line); backdrop-filter: blur(8px); }
 .tabs button { background: transparent; border: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; font-size: 12px; color: var(--muted); }
 .tabs button.on { color: var(--gold); }
 .tab-ico { position: relative; width: 28px; height: 28px; display: grid; place-items: center; opacity: .55; transition: opacity .2s, transform .2s; }
@@ -347,8 +347,40 @@ input.text:focus { outline: none; border-color: var(--gold); }
 
 .setup-player .text.deck { margin-top: 6px; font-size: 14px; }
 .h-decks { color: var(--gold); opacity: .8; }
-.h-deck { display: block; color: var(--gold); opacity: .85; font-size: 12px; }
+.h-deck { display: block; color: var(--gold); opacity: .9; font-size: 12px; background: none; border: none; padding: 2px 0; text-decoration: underline; text-underline-offset: 2px; }
 .h-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
 .h-stats div { text-align: center; padding: 8px; border: 1px solid rgba(201,162,39,.3); border-radius: 10px; background: rgba(0,0,0,.25); }
 .h-stats b { display: block; font-size: 24px; color: var(--gold); }
 .h-stats small { color: var(--muted); }
+
+/* Mazos de RingsDB */
+.deck-link { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
+.deck-link .text.deck { margin-top: 0; flex: 1; min-width: 0; }
+.deck-clear { width: 36px; height: 36px; flex: none; border-radius: 8px; border: 1px solid var(--line); background: rgba(0,0,0,.3); color: var(--muted); }
+.deck-ok { display: block; color: #8fd18f; margin-top: 4px; font-size: 12px; }
+.setup-player .m-wait, .setup-player .m-err { display: block; margin-top: 4px; }
+.deck-tabs { margin-bottom: 10px; }
+.deck-tabs button { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.deck-view { display: flex; flex-direction: column; gap: 10px; }
+.deck-head { text-align: center; display: flex; flex-direction: column; gap: 2px; }
+.deck-head b { font-family: 'Marcellus SC', serif; color: var(--gold); font-size: 18px; }
+.deck-head small { color: var(--muted); }
+.deck-head a, .link-btn { color: var(--gold); font-size: 13px; }
+.link-btn { display: block; text-align: center; padding: 10px; text-decoration: none; border: 1px solid var(--line); border-radius: 10px; margin: 8px 0; }
+.deck-heroes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.deck-heroes .hero { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px; border-radius: 10px; border: 1px solid var(--line); background: rgba(0,0,0,.3); color: var(--text, #eee); }
+.deck-heroes img { width: 100%; aspect-ratio: 5 / 7; object-fit: cover; object-position: top; border-radius: 6px; background: #000; }
+.deck-heroes span { font-size: 13px; text-align: center; }
+.deck-heroes small { font-size: 11px; color: var(--muted); }
+.deck-group h4 { margin: 4px 0; font-family: 'Marcellus SC', serif; color: var(--gold); font-weight: normal; font-size: 15px; border-bottom: 1px solid var(--line); padding-bottom: 3px; }
+.deck-group h4 small { color: var(--muted); }
+.deck-card { display: flex; width: 100%; align-items: center; gap: 8px; padding: 6px 4px 6px 8px; background: none; border: none; border-left: 3px solid #888; color: var(--text, #eee); text-align: left; font-size: 14px; }
+.deck-card .q { color: var(--muted); min-width: 22px; }
+.deck-card .nm { flex: 1; }
+.deck-card .cost { min-width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; background: rgba(255,255,255,.08); }
+.sph-leadership { border-left-color: #a34fb7; } .sph-tactics { border-left-color: #c0392b; } .sph-spirit { border-left-color: #3a9bd9; }
+.sph-lore { border-left-color: #3f9e4a; } .sph-neutral { border-left-color: #9a9a9a; } .sph-baggins { border-left-color: #d4a72c; } .sph-fellowship { border-left-color: #c97c2b; }
+.deck-heroes .hero.sph-leadership { border-color: #a34fb7; } .deck-heroes .hero.sph-tactics { border-color: #c0392b; } .deck-heroes .hero.sph-spirit { border-color: #3a9bd9; }
+.deck-heroes .hero.sph-lore { border-color: #3f9e4a; } .deck-heroes .hero.sph-neutral { border-color: #9a9a9a; }
+.card-big { display: block; width: min(100%, 320px); margin: 0 auto; border-radius: 12px; }
+.h-players .h-deck { font-size: 11px; }

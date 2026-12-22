@@ -1,3 +1,5 @@
+import { DecksTab } from './Decks';
+import { loadDeck, type Deck } from './ringsdb';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   MAX_THREAT, isOut, recordGame, type Result, lastSetup, load, newGame, questDiff, reduce, save, saveSetup, totalWill,
@@ -9,7 +11,7 @@ import { AudioPanel, MusicTab, PlayerHost } from './MusicTab';
 import { History } from './History';
 import { useMusic } from './music';
 
-type Tab = 'threat' | 'quest' | 'music' | 'log';
+type Tab = 'threat' | 'quest' | 'decks' | 'music' | 'log';
 const UNDO_LIMIT = 15;
 
 export default function App() {
@@ -51,7 +53,7 @@ function Play({ game, undo, setSaved }: {
   const finish = (r: Result) => { buzz(30); play(r === 'victoria' ? 'success' : r === 'derrota' ? 'fail' : 'tap'); recordGame(game, r); setSaved(null); };
   const endRound = () => { buzz(20); play('round'); setConfirm(null); dispatch({ t: 'endRound' }); };
 
-  const tone = tab === 'quest' ? 'blue' : tab === 'threat' ? 'red' : tab === 'music' ? 'green' : 'gold';
+  const tone = tab === 'quest' ? 'blue' : tab === 'threat' ? 'red' : tab === 'music' ? 'green' : tab === 'decks' ? 'blue' : 'gold';
 
   return (
     <>
@@ -75,6 +77,7 @@ function Play({ game, undo, setSaved }: {
       <main className={`content ${tab === 'music' ? 'fixed' : ''}`}>
         {tab === 'threat' && <ThreatTab game={game} dispatch={dispatch} onEndRound={() => setConfirm('round')} />}
         {tab === 'quest' && <QuestTab game={game} dispatch={dispatch} />}
+        {tab === 'decks' && <DecksTab players={game.players} />}
         {tab === 'music' && <MusicTab />}
         {tab === 'log' && <LogTab log={game.log} started={game.started} />}
       </main>
@@ -83,6 +86,7 @@ function Play({ game, undo, setSaved }: {
       <nav className="tabs">
         <TabBtn on={tab === 'threat'} onClick={() => setTab('threat')} icon={<img src="./img/ring.png" alt="" />} label="Amenaza" />
         <TabBtn on={tab === 'quest'} onClick={() => setTab('quest')} icon={<img src="./img/mision.svg" alt="" />} label="Misión" />
+        <TabBtn on={tab === 'decks'} onClick={() => setTab('decks')} icon={<span className="ico">❖</span>} label="Mazos" />
         <TabBtn on={tab === 'music'} onClick={() => setTab('music')} icon={<span className="ico">♫</span>} label="Música" />
         <TabBtn on={tab === 'log'} onClick={() => setTab('log')} icon={<span className="ico">☰</span>} label="Registro" />
       </nav>
@@ -270,18 +274,34 @@ function CurrentLog({ log, started }: { log: LogEntry[]; started: number }) {
 // ======================================================================== Preparación
 function Setup({ onStart }: { onStart: (g: Game) => void }) {
   const last = lastSetup();
+  type SP = { name: string; threat: number; deck?: Deck; link: string; busy?: boolean; err?: string };
   const [scenario, setScenario] = useState(last?.scenario ?? '');
-  const [players, setPlayers] = useState(last?.players ?? [{ name: 'Jugador 1', threat: 28 }]);
+  const [players, setPlayers] = useState<SP[]>(() => (last?.players ?? [{ name: 'Jugador 1', threat: 28 }]).map((p) => ({
+    name: p.name, threat: p.threat, deck: typeof p.deck === 'object' ? p.deck : undefined, link: typeof p.deck === 'object' ? p.deck.url : '',
+  })));
 
   const setCount = (n: number) => {
     buzz(); play('tap');
-    setPlayers((ps) => Array.from({ length: n }, (_, i) => ps[i] ?? { name: `Jugador ${i + 1}`, threat: 28, deck: '' }));
+    setPlayers((ps) => Array.from({ length: n }, (_, i) => ps[i] ?? { name: `Jugador ${i + 1}`, threat: 28, link: '' }));
   };
-  const upd = (i: number, v: Partial<{ name: string; threat: number; deck: string }>) => setPlayers((ps) => ps.map((p, j) => (j === i ? { ...p, ...v } : p)));
+  const upd = (i: number, v: Partial<SP>) => setPlayers((ps) => ps.map((p, j) => (j === i ? { ...p, ...v } : p)));
+
+  const fetchDeck = async (i: number, link: string) => {
+    if (!link.trim()) { upd(i, { deck: undefined, err: undefined }); return; }
+    upd(i, { busy: true, err: undefined });
+    try {
+      const deck = await loadDeck(link);
+      // La amenaza inicial pasa a ser la del mazo (se puede seguir ajustando)
+      upd(i, { deck, busy: false, link: deck.url, threat: Math.min(49, deck.threat) });
+      play('stage');
+    } catch (e) {
+      upd(i, { deck: undefined, busy: false, err: (e as Error).message || 'No se ha podido cargar el mazo.' });
+    }
+  };
 
   const start = () => {
     buzz(20); play('start');
-    const ps = players.map((p, i) => ({ name: p.name.trim() || `Jugador ${i + 1}`, threat: p.threat, deck: p.deck?.trim() ?? '' }));
+    const ps = players.map((p, i) => ({ name: p.name.trim() || `Jugador ${i + 1}`, threat: p.threat, deck: p.deck }));
     saveSetup({ scenario: scenario.trim(), players: ps });
     onStart(newGame(scenario.trim(), ps));
   };
@@ -309,17 +329,27 @@ function Setup({ onStart }: { onStart: (g: Game) => void }) {
         {players.map((p, i) => (
           <div key={i} className="setup-player">
             <input className="text" value={p.name} onChange={(e) => upd(i, { name: e.target.value })} aria-label={`Nombre del jugador ${i + 1}`} />
-            <input className="text deck" placeholder="Mazo (opcional): Ej.: Rohan, Dúnedain…" value={p.deck ?? ''} onChange={(e) => upd(i, { deck: e.target.value })} aria-label={`Mazo del jugador ${i + 1}`} />
+            <div className="deck-link">
+              <input className="text deck" inputMode="url" placeholder="Enlace del mazo en RingsDB (opcional)" value={p.link}
+                onChange={(e) => upd(i, { link: e.target.value, err: undefined })}
+                onBlur={() => { if (p.link.trim() !== (p.deck?.url ?? '')) void fetchDeck(i, p.link); }}
+                onPaste={(e) => { const t = e.clipboardData.getData('text'); setTimeout(() => void fetchDeck(i, t), 0); }}
+                aria-label={`Enlace de RingsDB del jugador ${i + 1}`} />
+              {p.deck && <button className="deck-clear" onClick={() => { buzz(); upd(i, { deck: undefined, link: '' }); }} aria-label="Quitar mazo">✕</button>}
+            </div>
+            {p.busy && <small className="m-wait">Cargando el mazo de RingsDB…</small>}
+            {p.err && <small className="m-err">{p.err}</small>}
+            {p.deck && <small className="deck-ok">✓ {p.deck.name} · {p.deck.heroes.map((h) => h.name).join(', ')}</small>}
             <div className="row">
               <span className="row-name">Amenaza inicial</span>
               <Stepper label="amenaza inicial" tone="threat" value={p.threat} onChange={(d) => upd(i, { threat: Math.max(0, Math.min(49, p.threat + d)) })} />
             </div>
           </div>
         ))}
-        <p className="hint">La amenaza inicial es la suma del coste de amenaza de tus héroes.</p>
+        <p className="hint">La amenaza inicial es la suma del coste de amenaza de tus héroes; si pegas el enlace de RingsDB se pone sola.</p>
       </section>
 
-      <button className="primary big wide" onClick={start}>Comenzar partida</button>
+      <button className="primary big wide" onClick={start} disabled={players.some((p) => p.busy)}>Comenzar partida</button>
       <div style={{ height: 16 }} />
       <History />
     </div>
