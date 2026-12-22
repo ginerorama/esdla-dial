@@ -113,14 +113,13 @@ button.wide { width: 100%; display: block; }
 .dial { position: relative; width: 100%; max-width: 520px; margin: 0 auto; container-type: inline-size; }
 .dial img { width: 100%; display: block; filter: drop-shadow(0 6px 14px rgba(0,0,0,.8)); pointer-events: none; }
 .dial .digit {
-  /* Tapa los números que trae dibujados la imagen; el borde se difumina para fundirse con la casilla */
+  /* La imagen ya no trae números: solo se ven los que controla la app */
   position: absolute; top: 49%; transform: translate(-50%, -50%);
   width: 7.5%; height: 16%; display: flex; align-items: center; justify-content: center;
-  background: radial-gradient(closest-side, #1c0d08 58%, rgba(28,13,8,0) 100%);
   font: bold 6cqw/1 Georgia, serif; color: #ffcf7a; text-shadow: 0 0 6px #ff7a1a, 0 0 2px #000;
 }
-.dial .tens { left: 42%; }
-.dial .units { left: 57.9%; }
+.dial .tens { left: 42.4%; }
+.dial .units { left: 58%; }
 .dial .digit.up { animation: d-up .5s ease-out; }
 .dial .digit.down { animation: d-down .5s ease-out; }
 @keyframes d-up { from { transform: translate(-50%, -20%); opacity: 0; color: #fff; } }
