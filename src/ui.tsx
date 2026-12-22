@@ -67,6 +67,9 @@ export function ThreatDial({ value, onTap }: { value: number; onTap?: () => void
   return (
     <div className={`dial ${cls}`} onClick={onTap} role="img" aria-label={`Amenaza ${t}`}>
       <img src="./img/amenaza.png" alt="" draggable={false} />
+      {/* Cuadros negros fijos que tapan los números dibujados en la imagen; encima solo cambian las cifras */}
+      <span className="digit-bg tens" />
+      <span className="digit-bg units" />
       <span key={`a${t}`} className={`digit tens ${dir}`}>{Math.floor(t / 10)}</span>
       <span key={`b${t}`} className={`digit units ${dir}`}>{t % 10}</span>
     </div>
