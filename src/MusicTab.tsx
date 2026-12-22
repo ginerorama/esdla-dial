@@ -14,14 +14,20 @@ let slot: HTMLElement | null = null;
 export function PlayerSlot({ className }: { className: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    slot = ref.current;
-    return () => { if (slot === ref.current) slot = null; };
+    const el = ref.current;
+    slot = el;
+    return () => { if (slot === el) slot = null; };
   }, []);
   return <div ref={ref} className={`player-slot ${className}`} />;
 }
 
 export function PlayerHost() {
   const ref = useRef<HTMLDivElement>(null);
+  const m = useMusic();
+  const adRef = useRef(false);
+  adRef.current = m.ad;
+  // Sin hueco a la vista y con un anuncio: el vídeo flota en una esquina para poder pulsar «Saltar»
+  const [floating, setFloating] = useState<{ top: number; w: number } | null>(null);
   useEffect(() => {
     setPlayerHost(ref.current);
     let raf = 0;
@@ -31,15 +37,24 @@ export function PlayerHost() {
       const r = slot?.getBoundingClientRect();
       // Nunca se sale de su zona (el contenido o la barra pequeña): así no tapa la cabecera ni el menú
       const zone = slot?.closest('.content, .sheet')?.getBoundingClientRect();
-      const key = r ? `${r.left},${r.top},${r.width},${r.height},${zone?.top},${zone?.bottom},${!!slot!.closest('.sheet')}` : 'none';
+      const float = !(r && r.width > 0) && adRef.current;
+      const key = r ? `${r.left},${r.top},${r.width},${r.height},${zone?.top},${zone?.bottom},${!!slot!.closest('.sheet')},${float}` : `none${float}`;
       if (key !== last) {
         last = key;
         const clipTop = zone ? Math.max(0, zone.top - (r?.top ?? 0)) : 0;
         const clipBottom = zone && r ? Math.max(0, r.bottom - zone.bottom) : 0;
+        if (!float) setFloating(null);
         if (r && r.width > 0) Object.assign(el.style, {
           left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, visibility: 'visible', zIndex: slot!.closest('.sheet') ? '85' : '',
           clipPath: clipTop || clipBottom ? `inset(${clipTop}px 0 ${clipBottom}px 0)` : '',
         });
+        else if (float) {
+          const dock = document.querySelector('.dock')?.getBoundingClientRect();
+          const w = Math.min(280, window.innerWidth - 24);
+          const top = (dock?.top ?? window.innerHeight) - w * 9 / 16 - 64;
+          setFloating({ top: top + w * 9 / 16 + 4, w });
+          Object.assign(el.style, { left: `${window.innerWidth - w - 12}px`, top: `${top}px`, width: `${w}px`, height: `${w * 9 / 16}px`, visibility: 'visible', zIndex: '70', clipPath: '' });
+        }
         else Object.assign(el.style, { left: '-10000px', top: '0px', width: '320px', height: '180px', visibility: 'hidden' });
       }
       raf = requestAnimationFrame(follow);
@@ -47,7 +62,12 @@ export function PlayerHost() {
     follow();
     return () => cancelAnimationFrame(raf);
   }, []);
-  return <div ref={ref} className="player-host" />;
+  return (
+    <>
+      <div ref={ref} className="player-host" />
+      {floating && <div className="ad-float-label" style={{ top: floating.top, width: floating.w }}>Anuncio de YouTube · la música empieza al terminar. Pulsa «Saltar» en el vídeo cuando aparezca.</div>}
+    </>
+  );
 }
 
 // ---------------------------------------------------------------- Controles
@@ -72,7 +92,7 @@ export function AudioPanel({ onOpenList }: { onOpenList: () => void }) {
       <small>Música · {m.playlist.name}</small>
       {m.started && <PlayerSlot className="panel-video" />}
       <b className="audio-title">{song?.title ?? 'Sin empezar'}</b>
-      {m.loading && !m.error && <small className="m-wait">Cargando… YouTube puede mostrar antes un anuncio</small>}
+      {m.loading && !m.error && <small className="m-wait">{m.ad ? 'YouTube está poniendo un anuncio: la canción empieza al terminar. Pulsa «Saltar» en el vídeo cuando aparezca (si cambias de canción, puede salir otro).' : 'Cargando…'}</small>}
       {m.error && <small className="m-err">{m.error}</small>}
       <Controls big />
       <button className="wide" onClick={() => { buzz(); onOpenList(); }}>Ver lista de canciones</button>
@@ -105,7 +125,7 @@ export function MusicTab() {
         )}
         <div className="m-now">
           <b>{song?.title ?? 'Elige una pista'}</b>
-          {m.loading && !m.error && <small className="m-wait">Cargando… YouTube puede mostrar antes un anuncio</small>}
+          {m.loading && !m.error && <small className="m-wait">{m.ad ? 'YouTube está poniendo un anuncio: la canción empieza al terminar. Pulsa «Saltar» en el vídeo cuando aparezca (si cambias de canción, puede salir otro).' : 'Cargando…'}</small>}
           {m.error && <small className="m-err">{m.error}</small>}
         </div>
         <Controls big />

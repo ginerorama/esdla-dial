@@ -6,7 +6,9 @@ export interface Song { id: string; title: string }
 export interface Playlist { slug: string; name: string; songs: Song[] }
 export interface GameHit { id: string; label: string }
 
-export const DEFAULT_PLAYLIST: Playlist = LOTR as Playlist;
+export const DEFAULT_PLAYLIST: Playlist = clean(LOTR as Playlist);
+/** Algunos títulos vienen con entidades HTML («&amp;»). */
+function clean(p: Playlist): Playlist { return { ...p, songs: p.songs.map((x) => ({ ...x, title: decodeHtml(x.title) })) }; }
 const BASE = './melodice'; // intermediario (servidor de pruebas o regla de Netlify)
 
 // ---------------------------------------------------------------- Melodice
@@ -51,6 +53,7 @@ export interface MusicState {
   error: string | null;
   failed: Record<string, number>; // vídeos que YouTube no deja reproducir aquí (código de error)
   loading: boolean; // esperando a que YouTube empiece (a veces pone antes un anuncio)
+  ad: boolean;      // lleva un rato sin empezar: casi siempre es un anuncio de YouTube
 }
 const KEY = 'esdla-amenaza-musica-v1';
 /** Las marcas antiguas (sin código de error) se descartan: marcaban también fallos pasajeros. */
@@ -62,13 +65,16 @@ function onlyCodes(f: unknown): Record<string, number> {
 function initial(): MusicState {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) ?? 'null');
-    if (s?.playlist?.songs?.length) return { playlist: s.playlist, index: s.index ?? -1, shuffle: !!s.shuffle, playing: false, started: false, error: null, failed: onlyCodes(s.failed), loading: false };
+    if (s?.playlist?.songs?.length) return { playlist: clean(s.playlist), ad: false, index: s.index ?? -1, shuffle: !!s.shuffle, playing: false, started: false, error: null, failed: onlyCodes(s.failed), loading: false };
   } catch { /* */ }
-  return { playlist: DEFAULT_PLAYLIST, index: -1, playing: false, started: false, shuffle: false, error: null, failed: {}, loading: false };
+  return { playlist: DEFAULT_PLAYLIST, ad: false, index: -1, playing: false, started: false, shuffle: false, error: null, failed: {}, loading: false };
 }
 let state = initial();
 const subs = new Set<() => void>();
+let adTimer = 0;
 function set(p: Partial<MusicState>) {
+  if (p.loading === true) { clearTimeout(adTimer); p.ad = false; adTimer = window.setTimeout(() => { if (state.loading) set({ ad: true }); }, 2500); }
+  if (p.loading === false) { clearTimeout(adTimer); p.ad = false; }
   state = { ...state, ...p };
   try { localStorage.setItem(KEY, JSON.stringify({ playlist: state.playlist, index: state.index, shuffle: state.shuffle, failed: state.failed })); } catch { /* */ }
   subs.forEach((f) => f());
@@ -110,6 +116,7 @@ function getPlayer(firstId: string): Promise<YTPlayer> {
     const div = document.createElement('div');
     host!.append(div);
     const p = new window.YT!.Player(div, {
+      host: 'https://www.youtube-nocookie.com', // modo de privacidad mejorada (sin cookies de seguimiento)
       width: '100%', height: '100%', videoId: firstId,
       playerVars: { playsinline: 1, rel: 0, modestbranding: 1, autoplay: 1 },
       events: {
