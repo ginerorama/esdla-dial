@@ -23,7 +23,7 @@ export function History() {
   const [open, setOpen] = useState<Played | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [sure, setSure] = useState(false); // borrar pide un segundo toque
-  const [deck, setDeck] = useState<Deck | null>(null);
+  const [deckSel, setDeckSel] = useState(0); // jugador cuyo mazo se ve en «Mazo jugador»
   const file = useRef<HTMLInputElement>(null);
   const refresh = () => setList(loadHistory());
 
@@ -46,7 +46,7 @@ export function History() {
 
       <div className="h-list">
         {list.map((p) => (
-          <button key={p.id} className={`h-item ${RES[p.result].cls}`} onClick={() => { buzz(); setOpen(p); }}>
+          <button key={p.id} className={`h-item ${RES[p.result].cls}`} onClick={() => { buzz(); setOpen(p); setDeckSel(0); }}>
             <i>{RES[p.result].icon}</i>
             <span className="h-main">
               <b>{p.scenario || 'Partida sin escenario'}</b>
@@ -74,12 +74,13 @@ export function History() {
               <div key={i}>
                 <span>{x.name}</span>
                 {x.deck && (typeof x.deck === 'object'
-                  ? <button className="h-deck" onClick={() => { buzz(); setDeck(x.deck as Deck); }}>{x.deck.name} ›</button>
+                  ? <button className="h-deck" onClick={() => { buzz(); setDeckSel(i); document.querySelector('.h-decksec')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>{x.deck.name} ›</button>
                   : <small className="h-deck">Mazo: {x.deck}</small>)}
                 <b>{x.threat}</b><small>amenaza final · empezó en {x.startThreat}</small>
               </div>
             ))}
           </div>
+          <PlayerDecks players={open.players} sel={deckSel} onSel={setDeckSel} />
           <div className="h-log">
             {open.log.map((e, i) => <div key={i} className={e.kind}><small>R{e.round}</small> {e.text}</div>)}
           </div>
@@ -90,12 +91,28 @@ export function History() {
           <button className="wide ghost" onClick={() => { setOpen(null); setSure(false); }}>Cerrar</button>
         </Sheet>
       )}
-      {deck && (
-        <Sheet title="Mazo" onClose={() => setDeck(null)}>
-          <DeckView deck={deck} />
-          <button className="wide ghost" onClick={() => setDeck(null)}>Cerrar</button>
-        </Sheet>
-      )}
     </section>
+  );
+}
+
+/** Sección «Mazo jugador» de una partida guardada: el mazo de RingsDB de cada jugador. */
+function PlayerDecks({ players, sel, onSel }: { players: Played['players']; sel: number; onSel: (i: number) => void }) {
+  const idx = players.map((p, i) => (p.deck && typeof p.deck === 'object' ? i : -1)).filter((i) => i >= 0);
+  const cur = idx.includes(sel) ? sel : idx[0];
+  return (
+    <div className="h-decksec">
+      <h3>Mazo jugador</h3>
+      {!idx.length ? <p className="hint">En esta partida no se guardó ningún mazo de RingsDB.</p> : (
+        <>
+          {idx.length > 1 && (
+            <div className="seg deck-tabs">
+              {idx.map((i) => <button key={i} className={i === cur ? 'sel' : ''} onClick={() => { buzz(); onSel(i); }}>{players[i].name}</button>)}
+            </div>
+          )}
+          {idx.length === 1 && <p className="note center">{players[cur].name}</p>}
+          <DeckView deck={players[cur].deck as Deck} />
+        </>
+      )}
+    </div>
   );
 }

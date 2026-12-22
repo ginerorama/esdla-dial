@@ -387,3 +387,8 @@ input.text:focus { outline: none; border-color: var(--gold); }
 .card-arrow { flex: none; width: 40px; height: 64px; border-radius: 10px; border: 1px solid var(--line); background: rgba(0,0,0,.35); color: var(--gold); font-size: 34px; line-height: 1; }
 .card-arrow:active { background: rgba(201,162,39,.2); }
 .h-players .h-deck { font-size: 11px; }
+
+.h-decksec { margin: 12px 0; padding-top: 10px; border-top: 1px solid var(--line); scroll-margin-top: 8px; }
+.h-decksec h3 { margin: 0 0 8px; text-align: center; font-family: 'Marcellus SC', serif; color: var(--gold); font-weight: normal; }
+.deck-tabs { display: flex; width: 100%; }
+.deck-tabs button { flex: 1 1 0; min-width: 0; width: auto; font-size: 14px; padding: 8px 6px; }
