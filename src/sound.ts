@@ -186,6 +186,14 @@ function preload(c: AudioContext) {
 }
 
 /** Reproduce la grabación si está cargada; rate cambia el tono (1 = original). */
+// Ajuste de cada grabación para que todas suenen igual de fuertes: medido con el volumen eficaz
+// del tramo más fuerte (300 ms) e igualado a -18 dB, sin pasar de un pico seguro.
+const LEVEL: Partial<Record<FileName, number>> = {
+  abrir: 1.95, 'amenaza-mas': 0.37, 'amenaza-menos': 1.0, deshacer: 3.17, eliminado: 0.26, empate: 1.45,
+  etapa: 0.93, exito: 0.56, 'fin-ronda': 0.35, fracaso: 0.38, inicio: 1.64, 'mision-mas': 2.06,
+  'mision-menos': 2.65, pestana: 2.45, 'progreso-mas': 1.8, 'progreso-menos': 2.54, quitar: 3.24, toque: 6.84,
+};
+
 function sample(name: FileName, rate = 1, vol = 1): boolean {
   const b = buffers.get(name);
   if (!b || !ctx || !master) return hasFile.has(name);
@@ -193,7 +201,7 @@ function sample(name: FileName, rate = 1, vol = 1): boolean {
   src.buffer = b;
   src.playbackRate.value = rate;
   const g = ctx.createGain();
-  g.gain.value = vol;
+  g.gain.value = vol * (LEVEL[name] ?? 1);
   src.connect(g).connect(master);
   src.start();
   return true;
@@ -214,9 +222,7 @@ export function playStat(kind: Stat, up: boolean, v: number) {
   if (!c) return;
   // Con grabación: la amenaza se vuelve más grave cuanto más alta
   const rate = kind === 'threat' ? 2 ** (-Math.min(Math.max(v, 0), 50) / 150) : 1;
-  // Amenaza: el tambor de subir suena un 20 % más bajo y el de bajar más del doble (×1,2 ×1,2 ×1,5)
-  const vol = kind === 'threat' ? (up ? 0.8 : 2.16) : 1;
-  if (sample(STAT_FILE[kind][up ? 0 : 1], rate, vol)) return;
+  if (sample(STAT_FILE[kind][up ? 0 : 1], rate)) return;
   try { STAT[kind](c, up, v); } catch { /* */ }
 }
 
