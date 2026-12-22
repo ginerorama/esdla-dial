@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MAX_THREAT } from './game';
 import { playStat, type Stat } from './sound';
@@ -85,5 +85,19 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
       </div>
     </div>,
     document.body,
+  );
+}
+
+/** Control deslizante de volumen (0–100). */
+export function Volume({ label, get, set, disabled, onRelease }: { label: string; get: () => number; set: (v: number) => void; disabled?: boolean; onRelease?: () => void }) {
+  const [v, setV] = useState(get);
+  return (
+    <label className={`volume ${disabled ? 'off' : ''}`}>
+      <span>{label}</span>
+      <input type="range" min={0} max={100} step={1} value={v} disabled={disabled}
+        onChange={(e) => { const n = Number(e.target.value); setV(n); set(n); }}
+        onPointerUp={onRelease} onKeyUp={onRelease} aria-label={label} />
+      <b>{v}%</b>
+    </label>
   );
 }

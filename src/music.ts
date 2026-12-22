@@ -85,13 +85,23 @@ export function useMusic() {
 
 // ---------------------------------------------------------------- Reproductor de YouTube
 interface YTPlayer {
-  loadVideoById(id: string): void; playVideo(): void; pauseVideo(): void; destroy(): void;
+  loadVideoById(id: string): void; setVolume(v: number): void; playVideo(): void; pauseVideo(): void; destroy(): void;
 }
 declare global {
   interface Window { YT?: { Player: new (el: HTMLElement, o: object) => YTPlayer; PlayerState: Record<string, number> }; onYouTubeIframeAPIReady?: () => void }
 }
 
 let player: YTPlayer | null = null;
+
+// Volumen de la música (0–100), se recuerda en el móvil
+const VOL_KEY = 'esdla-musica-volumen';
+let musicVolume = Math.max(0, Math.min(100, Number(localStorage.getItem(VOL_KEY) ?? 80) || 0));
+export const getMusicVolume = () => musicVolume;
+export function setMusicVolume(v: number) {
+  musicVolume = Math.max(0, Math.min(100, Math.round(v)));
+  player?.setVolume(musicVolume);
+  try { localStorage.setItem(VOL_KEY, String(musicVolume)); } catch { /* */ }
+}
 let ready: Promise<YTPlayer> | null = null;
 let host: HTMLElement | null = null;
 
@@ -120,7 +130,7 @@ function getPlayer(firstId: string): Promise<YTPlayer> {
       width: '100%', height: '100%', videoId: firstId,
       playerVars: { playsinline: 1, rel: 0, modestbranding: 1, autoplay: 1 },
       events: {
-        onReady: () => { player = p; p.playVideo(); res(p); },
+        onReady: () => { player = p; p.setVolume(musicVolume); p.playVideo(); res(p); },
         onStateChange: (e: { data: number }) => {
           if (e.data === 1) {
             const id = state.playlist.songs[state.index]?.id;

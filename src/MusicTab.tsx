@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  DEFAULT_PLAYLIST, choosePlaylist, loadPlaylist, next, playIndex, prev, searchGames, setPlayerHost, toggle, toggleShuffle, useMusic,
+  DEFAULT_PLAYLIST, choosePlaylist, getMusicVolume, setMusicVolume, loadPlaylist, next, playIndex, prev, searchGames, setPlayerHost, toggle, toggleShuffle, useMusic,
   type GameHit,
 } from './music';
-import { buzz } from './ui';
+import { Volume, buzz } from './ui';
 
 // ---------------------------------------------------------------- El reproductor sigue al «hueco» visible
 // El iframe de YouTube no se puede mover en el DOM sin recargarse, así que vive en una capa fija
@@ -95,6 +95,7 @@ export function AudioPanel({ onOpenList }: { onOpenList: () => void }) {
       {m.loading && !m.error && <small className="m-wait">{m.ad ? 'YouTube está poniendo un anuncio: la canción empieza al terminar. Pulsa «Saltar» en el vídeo cuando aparezca (si cambias de canción, puede salir otro).' : 'Cargando…'}</small>}
       {m.error && <small className="m-err">{m.error}</small>}
       <Controls big />
+      <Volume label="Volumen de la música" get={getMusicVolume} set={setMusicVolume} />
       <button className="wide" onClick={() => { buzz(); onOpenList(); }}>Ver lista de canciones</button>
     </div>
   );

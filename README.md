@@ -1,4 +1,4 @@
-# ESDLA · Amenaza y voluntad (móvil)
+# ESDLA Tracker (móvil)
 
 Marcador para *El Señor de los Anillos: El juego de cartas*: amenaza de cada jugador, cálculo de la fase de misión y recuento de rondas. Mismo estilo que `../LOTR`.
 

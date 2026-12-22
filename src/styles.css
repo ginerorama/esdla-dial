@@ -392,3 +392,9 @@ input.text:focus { outline: none; border-color: var(--gold); }
 .h-decksec h3 { margin: 0 0 8px; text-align: center; font-family: 'Marcellus SC', serif; color: var(--gold); font-weight: normal; }
 .deck-tabs { display: flex; width: 100%; }
 .deck-tabs button { flex: 1 1 0; min-width: 0; width: auto; font-size: 14px; padding: 8px 6px; }
+.volume { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; padding: 8px 4px; font-size: 13px; color: var(--muted); }
+.volume span { grid-column: 1 / -1; }
+.volume input[type=range] { width: 100%; accent-color: var(--gold); height: 28px; }
+.volume b { font-weight: normal; color: var(--gold); min-width: 42px; text-align: right; }
+.volume.off { opacity: .45; }
+.audio-panel .volume { align-self: stretch; width: 100%; box-sizing: border-box; }

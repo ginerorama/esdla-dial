@@ -5,8 +5,8 @@ import {
   MAX_THREAT, isOut, recordGame, type Result, lastSetup, load, newGame, questDiff, reduce, save, saveSetup, totalWill,
   type Action, type Game, type LogEntry,
 } from './game';
-import { HoldButton, Num, Sheet, Stepper, ThreatDial, buzz } from './ui';
-import { isMuted, play, playStat, setMuted } from './sound';
+import { HoldButton, Num, Sheet, Stepper, ThreatDial, Volume, buzz } from './ui';
+import { getSfxVolume, isMuted, play, playStat, setMuted, setSfxVolume } from './sound';
 import { AudioPanel, MusicTab, PlayerHost } from './MusicTab';
 import { History } from './History';
 import { useMusic } from './music';
@@ -119,7 +119,7 @@ function Play({ game, undo, setSaved }: {
 
 function TabBtn({ on, onClick, icon, label }: { on: boolean; onClick: () => void; icon: React.ReactNode; label: string }) {
   return (
-    <button className={on ? 'on' : ''} onClick={() => { buzz(); if (!on) play('tab'); onClick(); }}>
+    <button className={on ? 'on' : ''} onClick={() => { buzz(); onClick(); }}>
       <span className="tab-ico">{icon}</span>
       <span>{label}</span>
     </button>
@@ -150,6 +150,7 @@ function AudioBtn({ onOpenList }: { onOpenList: () => void }) {
           <button className={`wide sfx-toggle ${m ? '' : 'on'}`} onClick={toggleSfx}>
             Efectos de sonido <b>{m ? 'Desactivados' : 'Activados'}</b>
           </button>
+          <Volume label="Volumen de los efectos" get={getSfxVolume} set={setSfxVolume} disabled={m} onRelease={() => play('tap')} />
           <AudioPanel onOpenList={() => { setOpen(false); onOpenList(); }} />
           <button className="wide ghost" onClick={() => setOpen(false)}>Cerrar</button>
         </Sheet>
@@ -312,7 +313,7 @@ function Setup({ onStart }: { onStart: (g: Game) => void }) {
         <img src="./img/portada.jpg" alt="" />
         <div className="banner-text">
           <small>El Señor de los Anillos · LCG</small>
-          <h1>Amenaza y voluntad</h1>
+          <h1>ESDLA Tracker</h1>
         </div>
       </div>
 

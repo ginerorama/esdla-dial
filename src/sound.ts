@@ -7,6 +7,17 @@ let master: GainNode | null = null;
 let muted = localStorage.getItem(MUTE_KEY) === '1';
 
 export const isMuted = () => muted;
+
+// Volumen de los efectos (0–100), se recuerda en el móvil
+const VOL_KEY = 'esdla-efectos-volumen';
+let volume = Math.max(0, Math.min(100, Number(localStorage.getItem(VOL_KEY) ?? 100) || 0));
+const BASE_GAIN = 0.55;
+export const getSfxVolume = () => volume;
+export function setSfxVolume(v: number) {
+  volume = Math.max(0, Math.min(100, Math.round(v)));
+  if (master) master.gain.value = BASE_GAIN * volume / 100;
+  try { localStorage.setItem(VOL_KEY, String(volume)); } catch { /* */ }
+}
 export function setMuted(v: boolean) {
   muted = v;
   try { localStorage.setItem(MUTE_KEY, v ? '1' : '0'); } catch { /* */ }
@@ -19,7 +30,7 @@ function ac(): AudioContext | null {
       const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       ctx = new AC();
       master = ctx.createGain();
-      master.gain.value = 0.55;
+      master.gain.value = BASE_GAIN * volume / 100;
       master.connect(ctx.destination);
       preload(ctx);
     }

@@ -1,6 +1,6 @@
 {
-  "name": "ESDLA · Amenaza y voluntad",
-  "short_name": "Amenaza",
+  "name": "ESDLA Tracker",
+  "short_name": "ESDLA Tracker",
   "description": "Marcador de amenaza, voluntad y rondas para El Señor de los Anillos: El juego de cartas",
   "lang": "es",
   "start_url": "./",
