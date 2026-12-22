@@ -214,8 +214,8 @@ export function playStat(kind: Stat, up: boolean, v: number) {
   if (!c) return;
   // Con grabación: la amenaza se vuelve más grave cuanto más alta
   const rate = kind === 'threat' ? 2 ** (-Math.min(Math.max(v, 0), 50) / 150) : 1;
-  // Amenaza: el tambor de subir suena un 20 % más bajo y el de bajar un 44 % más alto (+20 % dos veces)
-  const vol = kind === 'threat' ? (up ? 0.8 : 1.44) : 1;
+  // Amenaza: el tambor de subir suena un 20 % más bajo y el de bajar más del doble (×1,2 ×1,2 ×1,5)
+  const vol = kind === 'threat' ? (up ? 0.8 : 2.16) : 1;
   if (sample(STAT_FILE[kind][up ? 0 : 1], rate, vol)) return;
   try { STAT[kind](c, up, v); } catch { /* */ }
 }
