@@ -275,13 +275,13 @@ function Setup({ onStart }: { onStart: (g: Game) => void }) {
 
   const setCount = (n: number) => {
     buzz(); play('tap');
-    setPlayers((ps) => Array.from({ length: n }, (_, i) => ps[i] ?? { name: `Jugador ${i + 1}`, threat: 28 }));
+    setPlayers((ps) => Array.from({ length: n }, (_, i) => ps[i] ?? { name: `Jugador ${i + 1}`, threat: 28, deck: '' }));
   };
-  const upd = (i: number, v: Partial<{ name: string; threat: number }>) => setPlayers((ps) => ps.map((p, j) => (j === i ? { ...p, ...v } : p)));
+  const upd = (i: number, v: Partial<{ name: string; threat: number; deck: string }>) => setPlayers((ps) => ps.map((p, j) => (j === i ? { ...p, ...v } : p)));
 
   const start = () => {
     buzz(20); play('start');
-    const ps = players.map((p, i) => ({ name: p.name.trim() || `Jugador ${i + 1}`, threat: p.threat }));
+    const ps = players.map((p, i) => ({ name: p.name.trim() || `Jugador ${i + 1}`, threat: p.threat, deck: p.deck?.trim() ?? '' }));
     saveSetup({ scenario: scenario.trim(), players: ps });
     onStart(newGame(scenario.trim(), ps));
   };
@@ -309,6 +309,7 @@ function Setup({ onStart }: { onStart: (g: Game) => void }) {
         {players.map((p, i) => (
           <div key={i} className="setup-player">
             <input className="text" value={p.name} onChange={(e) => upd(i, { name: e.target.value })} aria-label={`Nombre del jugador ${i + 1}`} />
+            <input className="text deck" placeholder="Mazo (opcional): Ej.: Rohan, Dúnedain…" value={p.deck ?? ''} onChange={(e) => upd(i, { deck: e.target.value })} aria-label={`Mazo del jugador ${i + 1}`} />
             <div className="row">
               <span className="row-name">Amenaza inicial</span>
               <Stepper label="amenaza inicial" tone="threat" value={p.threat} onChange={(d) => upd(i, { threat: Math.max(0, Math.min(49, p.threat + d)) })} />

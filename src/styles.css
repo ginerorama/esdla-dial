@@ -344,3 +344,11 @@ input.text:focus { outline: none; border-color: var(--gold); }
 
 .ad-float-label { position: fixed; z-index: 70; right: 12px; box-sizing: border-box;
   font-size: 12px; line-height: 1.3; color: var(--gold); background: rgba(10,10,14,.92); border: 1px solid rgba(201,162,39,.4); border-radius: 8px; padding: 6px 8px; pointer-events: none; }
+
+.setup-player .text.deck { margin-top: 6px; font-size: 14px; }
+.h-decks { color: var(--gold); opacity: .8; }
+.h-deck { display: block; color: var(--gold); opacity: .85; font-size: 12px; }
+.h-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.h-stats div { text-align: center; padding: 8px; border: 1px solid rgba(201,162,39,.3); border-radius: 10px; background: rgba(0,0,0,.25); }
+.h-stats b { display: block; font-size: 24px; color: var(--gold); }
+.h-stats small { color: var(--muted); }

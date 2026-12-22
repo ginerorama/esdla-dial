@@ -45,7 +45,8 @@ export function History() {
             <i>{RES[p.result].icon}</i>
             <span className="h-main">
               <b>{p.scenario || 'Partida sin escenario'}</b>
-              <small>{fecha(p.ended)} · {pl(p.rounds, 'ronda')} · etapa {p.stage} · {p.players.map((x) => x.threat).join(' / ')} de amenaza</small>
+              <small>{fecha(p.ended)} · {pl(p.rounds, 'turno')} · amenaza final {p.players.map((x) => x.threat).join(' / ')}</small>
+              {p.players.some((x) => x.deck) && <small className="h-decks">{p.players.map((x) => x.deck || '—').join(' · ')}</small>}
             </span>
           </button>
         ))}
@@ -61,10 +62,11 @@ export function History() {
       {open && (
         <Sheet title={open.scenario || 'Partida sin escenario'} onClose={() => { setOpen(null); setSure(false); }}>
           <div className={`h-result ${RES[open.result].cls}`}>{RES[open.result].icon} {RES[open.result].label}</div>
-          <p className="note center">{fecha(open.started)}, de {hora(open.started)} a {hora(open.ended)} ({dur(open)}) · {pl(open.rounds, 'ronda')} · etapa {open.stage}</p>
+          <p className="note center">{fecha(open.started)}, de {hora(open.started)} a {hora(open.ended)} ({dur(open)}) · etapa {open.stage}</p>
+          <div className="h-stats"><div><b>{open.rounds}</b><small>{open.rounds === 1 ? 'turno' : 'turnos'}</small></div><div><b>{open.players.map((x) => x.threat).join(' / ')}</b><small>amenaza final</small></div></div>
           <div className="h-players">
             {open.players.map((x, i) => (
-              <div key={i}><span>{x.name}</span><b>{x.threat}</b><small>empezó en {x.startThreat}</small></div>
+              <div key={i}><span>{x.name}{x.deck && <small className="h-deck">Mazo: {x.deck}</small>}</span><b>{x.threat}</b><small>amenaza final · empezó en {x.startThreat}</small></div>
             ))}
           </div>
           <div className="h-log">

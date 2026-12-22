@@ -7,6 +7,7 @@ export interface Player {
   name: string;
   threat: number;
   startThreat: number;
+  deck?: string; // mazo con el que juega (opcional)
   will: number; // voluntad comprometida en la misión en curso
 }
 
@@ -42,10 +43,10 @@ export type Action =
 const uid = () => Math.random().toString(36).slice(2, 10);
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
-export function newGame(scenario: string, players: { name: string; threat: number }[]): Game {
+export function newGame(scenario: string, players: { name: string; threat: number; deck?: string }[]): Game {
   return {
     id: uid(), started: Date.now(), scenario,
-    players: players.map((p) => ({ id: uid(), name: p.name, threat: p.threat, startThreat: p.threat, will: 0 })),
+    players: players.map((p) => ({ id: uid(), name: p.name, deck: p.deck || undefined, threat: p.threat, startThreat: p.threat, will: 0 })),
     round: 1, staging: 0, progress: 0, questPoints: 0, stage: 1,
     log: [{ round: 1, kind: 'round', text: 'Comienza la partida · Ronda 1' }],
   };
@@ -139,10 +140,10 @@ export function save(s: Saved | null) {
   try { if (s) localStorage.setItem(KEY, JSON.stringify(s)); else localStorage.removeItem(KEY); } catch { /* sin espacio */ }
 }
 /** Recuerda los jugadores de la última partida para rellenar la preparación. */
-export function lastSetup(): { scenario: string; players: { name: string; threat: number }[] } | null {
+export function lastSetup(): { scenario: string; players: { name: string; threat: number; deck?: string }[] } | null {
   try { const s = localStorage.getItem(LAST); return s ? JSON.parse(s) : null; } catch { return null; }
 }
-export function saveSetup(v: { scenario: string; players: { name: string; threat: number }[] }) {
+export function saveSetup(v: { scenario: string; players: { name: string; threat: number; deck?: string }[] }) {
   try { localStorage.setItem(LAST, JSON.stringify(v)); } catch { /* */ }
 }
 
@@ -154,9 +155,9 @@ export interface Played {
   started: number;
   ended: number;
   result: Result;
-  rounds: number;
+  rounds: number; // rondas (turnos) que duró
   stage: number;
-  players: { name: string; startThreat: number; threat: number }[];
+  players: { name: string; deck?: string; startThreat: number; threat: number }[]; // threat = amenaza final
   log: LogEntry[];
 }
 const HIST = 'esdla-amenaza-historial-v1';
@@ -171,7 +172,7 @@ export function recordGame(g: Game, result: Result): Played {
   const p: Played = {
     id: g.id, scenario: g.scenario, started: g.started, ended: Date.now(), result,
     rounds: g.round, stage: g.stage,
-    players: g.players.map((x) => ({ name: x.name, startThreat: x.startThreat, threat: x.threat })),
+    players: g.players.map((x) => ({ name: x.name, deck: x.deck, startThreat: x.startThreat, threat: x.threat })),
     log: g.log,
   };
   saveHistory([p, ...loadHistory().filter((x) => x.id !== p.id)]);
