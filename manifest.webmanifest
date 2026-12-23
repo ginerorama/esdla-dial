@@ -1,0 +1,16 @@
+{
+  "name": "ESDLA Tracker",
+  "short_name": "ESDLA Tracker",
+  "description": "Marcador de amenaza, voluntad y rondas para El Señor de los Anillos: El juego de cartas",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0a08",
+  "theme_color": "#0b0a08",
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
