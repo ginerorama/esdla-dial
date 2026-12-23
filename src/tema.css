@@ -3,23 +3,25 @@
 html[data-estilo=claro] {
   --bg: #f2e9d5; --panel: rgba(254, 249, 236, .94); --line: #cdb98f; --sheet: #f5edda; --card: #fffaf0; --btn: #fbf5e6; --item: rgba(255, 250, 240, .7);
   --ink: #241a12; --muted: #6d5941; --soft: #4f3f2b; --gold: #6b1a1c; --edge: #b79f6e; --sep: rgba(120, 90, 45, .22);
-  --will: #1d4f8a; --threat: #a02a18; --prog: #2b6a35; --ok: #2b6a35; --bad: #a02a18; --sel: rgba(107, 26, 28, .1);
+  --will: #1d4f8a; --threat: #a02a18; --prog: #3b9a4b; --ok: #2b6a35; --bad: #a02a18; --sel: rgba(107, 26, 28, .1);
   --halo: rgba(246, 237, 216, .6); --in1: rgba(255, 252, 243, .8); --in2: rgba(205, 185, 143, .55);
   --track: #e2d4b3; --track2: #cbb88f; --cost: #e6d9ba;
   --leather: #4a1516 url(/img/cuero.jpg) 0 0 / 320px;
   --fondo: radial-gradient(ellipse at center, transparent 60%, rgba(140, 100, 45, .2)), radial-gradient(ellipse 75% 60% at 50% 48%, rgba(246, 237, 216, .62), rgba(246, 237, 216, .12) 100%), url(/img/mapa.jpg) 55% center / cover no-repeat;
   --e-lid: #7a3a8e; --e-sab: #1f7a45; --e-esp: #1f86ad; --e-tac: #9c2a22; --e-neu: #7d705c;
+  --brillo: rgba(88, 200, 100, .85);
   color-scheme: light;
 }
 html[data-estilo=oscuro] {
   --bg: #0d0a07; --panel: rgba(24, 18, 12, .92); --line: #5d4a28; --sheet: #17110c; --card: #100c08; --btn: #251c12; --item: rgba(34, 26, 17, .7);
   --ink: #f3e6c4; --muted: #b3a283; --soft: #cdb98f; --gold: #e2b85a; --edge: #7d6437; --sep: rgba(226, 184, 90, .15);
-  --will: #8fc0ff; --threat: #ff7a5c; --prog: #7fce7f; --ok: #8fd68f; --bad: #ff8a6b; --sel: rgba(226, 184, 90, .14);
+  --will: #8fc0ff; --threat: #ff7a5c; --prog: #a6f0a2; --ok: #8fd68f; --bad: #ff8a6b; --sel: rgba(226, 184, 90, .14);
   --halo: rgba(13, 10, 7, .6); --in1: rgba(8, 6, 4, .7); --in2: rgba(150, 118, 60, .38);
   --track: #2c2217; --track2: #57452a; --cost: #41321d;
   --leather: linear-gradient(rgba(8, 2, 2, .38), rgba(8, 2, 2, .38)), #35100f url(/img/cuero.jpg) 0 0 / 320px;
   --fondo: radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, .4)), radial-gradient(ellipse 75% 60% at 50% 48%, rgba(13, 10, 7, .25), transparent 100%), url(/img/mapa-oscuro.jpg) 55% center / cover no-repeat;
   --e-lid: #c58ad8; --e-sab: #6cc48b; --e-esp: #6cc3e6; --e-tac: #f0786c; --e-neu: #b3a283;
+  --brillo: rgba(150, 255, 150, .8);
   color-scheme: dark;
 }
 html[data-estilo] {
@@ -98,7 +100,11 @@ html[data-estilo] {
   .qp-dot.on { background: var(--prog); border-color: var(--prog); }
   .qp-line .qp-dot.goal { border-radius: 3px; }
   .qpath.done .qp-dot.goal { box-shadow: none; }
-  .qp-here { border-radius: 4px; background: #ffe9a8; border-color: var(--prog); box-shadow: 0 1px 3px rgba(60,35,10,.5); transform: translate(-50%, -50%) rotate(45deg); }
+  .qp-here { border-radius: 4px; background: #ffe9a8; border-color: var(--prog); box-shadow: 0 0 9px 2px var(--brillo); transform: translate(-50%, -50%) rotate(45deg); }
+
+  /* El marcador brilla como el icono activo del menú, con un latido suave */
+  .qp-here::after { content: ''; position: absolute; inset: -9px; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, transparent 38%, var(--brillo) 46%, transparent); animation: brillo 1.8s ease-in-out infinite; }
+  .versus.good .vs-res { color: var(--ok); }
 
   /* Registro: viñetas en rombo */
   .log-line { color: var(--ink); font-size: 16px; }
@@ -206,9 +212,10 @@ html[data-estilo] {
   /* Pestaña Misión algo más compacta: deja sitio a una fila de contadores */
   .versus { padding: 8px; margin-bottom: 10px; } .vs-side .num { font-size: 52px; } .vs-res { margin-top: 4px; }
   .quest-grid { margin-bottom: 10px; } .quest-grid .panel, .counters .panel { padding: 7px 8px; }
-  .stage { padding: 9px 14px 11px; margin-bottom: 10px; } .stage h2 { margin-bottom: 2px; } .stage .row { padding: 2px 0; } .stage > button { padding: 8px 14px; }
+  .stage { padding: 9px 14px 11px; margin-bottom: 10px; } .stage h2 { margin-bottom: 2px; } .stage .row { padding: 2px 0; } .stage-nav button { padding: 8px 12px; }
 
   /* Contadores propios */
   .counter-name { color: var(--gold); font: 400 18px var(--title-font); background: none; border: 0; }
   .add-counter { color: var(--soft); background: var(--halo); border: 1.5px dashed var(--edge); border-radius: 14px; font: 400 17px var(--title-font); }
 }
+@keyframes brillo { 0%, 100% { opacity: .55; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.2); } }

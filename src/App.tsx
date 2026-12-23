@@ -239,9 +239,12 @@ function QuestTab({ game, dispatch }: { game: Game; dispatch: (a: Action) => voi
           <Stepper label="progreso" tone="prog" value={game.progress} onChange={(delta) => dispatch({ t: 'progress', delta })} />
         </div>
         {qp > 0 && <QuestPath progress={game.progress} total={qp} />}
-        <button className={`wide ${done ? 'gold' : 'ghost'}`} onClick={() => { buzz(20); dispatch({ t: 'advanceStage' }); }}>
-          {done ? '★ ¡Etapa completada! Avanzar' : 'Avanzar a la siguiente etapa'}
-        </button>
+        <div className="stage-nav">
+          {game.stage > 1 && <button className="ghost" onClick={() => { buzz(); dispatch({ t: 'prevStage' }); }} aria-label={`Volver a la etapa ${game.stage - 1}`}>‹ Etapa {game.stage - 1}</button>}
+          <button className={done ? 'gold' : 'ghost'} onClick={() => { buzz(20); dispatch({ t: 'advanceStage' }); }}>
+            {done ? (game.stage > 1 ? '★ ¡Completada! Avanzar' : '★ ¡Etapa completada! Avanzar') : game.stage > 1 ? 'Avanzar etapa' : 'Avanzar a la siguiente etapa'}
+          </button>
+        </div>
       </section>
 
       <Counters game={game} dispatch={dispatch} />

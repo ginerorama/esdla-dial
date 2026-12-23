@@ -18,6 +18,7 @@ export interface LogEntry { round: number; kind: LogKind; text: string }
 export interface Counter { id: string; name: string; value: number }
 
 export interface Game {
+  stages?: Record<number, { progress: number; questPoints: number }>; // valores de las etapas por las que ya se ha pasado
   counters?: Counter[]; // contadores propios; las partidas antiguas no los tienen
   id: string;
   started: number;
@@ -42,6 +43,7 @@ export type Action =
   | { t: 'resolveQuest' }
   | { t: 'endRound' }
   | { t: 'advanceStage' }
+  | { t: 'prevStage' }
   | { t: 'rename'; player: string; name: string }
   | { t: 'addCounter'; name: string }
   | { t: 'counter'; id: string; delta: number }
@@ -69,6 +71,13 @@ function log(g: Game, kind: LogKind, text: string): Game {
 }
 
 const mapPlayer = (g: Game, id: string, f: (p: Player) => Player): Game => ({ ...g, players: g.players.map((p) => (p.id === id ? f(p) : p)) });
+
+/** Cambia de etapa guardando los puntos de la que se deja; si ya se había pasado por la otra, recupera los suyos. */
+function goToStage(g: Game, stage: number): Game {
+  const stages = { ...g.stages, [g.stage]: { progress: g.progress, questPoints: g.questPoints } };
+  const { progress, questPoints } = stages[stage] ?? { progress: 0, questPoints: 0 };
+  return { ...g, stage, stages, progress, questPoints };
+}
 
 export function reduce(g: Game, a: Action): Game {
   switch (a.t) {
@@ -120,7 +129,9 @@ export function reduce(g: Game, a: Action): Game {
       return log(out, 'round', `Ronda ${g.round + 1}`);
     }
     case 'advanceStage':
-      return log({ ...g, stage: g.stage + 1, progress: 0, questPoints: 0 }, 'stage', `Avanzáis a la etapa ${g.stage + 1} de la misión`);
+      return log(goToStage(g, g.stage + 1), 'stage', `Avanzáis a la etapa ${g.stage + 1} de la misión`);
+    case 'prevStage':
+      return g.stage > 1 ? log(goToStage(g, g.stage - 1), 'stage', `Volvéis a la etapa ${g.stage - 1} de la misión`) : g;
     case 'rename':
       return mapPlayer(g, a.player, (p) => ({ ...p, name: a.name }));
     case 'addCounter':

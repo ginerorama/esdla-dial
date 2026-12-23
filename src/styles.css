@@ -427,3 +427,6 @@ input.text:focus { outline: none; border-color: var(--gold); }
 .add-counter:first-child, .add-counter:nth-child(odd) { grid-column: 1 / -1; }
 .counter-form { display: flex; flex-direction: column; gap: 10px; }
 .credits a { color: var(--gold); }
+.stage-nav { display: flex; gap: 8px; }
+.stage-nav button { flex: none; white-space: nowrap; }
+.stage-nav button:last-child { flex: 1; min-width: 0; }
