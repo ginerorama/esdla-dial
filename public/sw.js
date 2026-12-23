@@ -7,7 +7,7 @@ const FONTS = 'esdla-dial-fuentes';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE.map((u) => new Request(u, { cache: 'reload' })))));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()
@@ -31,9 +31,15 @@ self.addEventListener('fetch', (e) => {
   }
   if (url.origin !== location.origin || url.pathname.includes('/melodice/')) return; // YouTube y Melodice: siempre por red
 
+  if (req.cache === 'no-store') return; // comprobación de versión: directa a la red
+
   // La página: primero la red (para tener la última versión) y, sin conexión, la guardada
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then((r) => { caches.open(CACHE).then((c) => c.put('./', r.clone())); return r; })
+    // no-cache: pregunta siempre a GitHub, que si no deja usar una copia de hasta 10 minutos
+    e.respondWith(fetch(req.url, { cache: 'no-cache' }).then((r) => {
+      if (r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put('./', copy)); }
+      return r;
+    })
       .catch(() => caches.match('./', { ignoreSearch: true, ignoreVary: true }).then((r) => r || caches.match('./index.html', { ignoreVary: true }))));
     return;
   }

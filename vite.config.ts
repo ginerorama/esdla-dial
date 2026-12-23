@@ -22,7 +22,7 @@ function precache(): Plugin {
       walk(dist);
       const list = ['./', ...files.filter((f) => !/^(sw\.js|_redirects|\.nojekyll)$|\.txt$/.test(f)).map((f) => './' + f)];
       const hash = crypto.createHash('sha1');
-      for (const f of files) hash.update(f + fs.statSync(path.join(dist, f)).size);
+      for (const f of files) hash.update(f).update(fs.readFileSync(path.join(dist, f)));
       const sw = path.join(dist, 'sw.js');
       const src = fs.readFileSync(sw, 'utf8').replace('__VERSION__', hash.digest('hex').slice(0, 10));
       fs.writeFileSync(sw, `self.__PRECACHE = ${JSON.stringify(list)};\n` + src);
@@ -33,6 +33,7 @@ function precache(): Plugin {
 // base relativa: así la carpeta dist/ funciona servida desde cualquier ruta (GitHub Pages, Netlify, etc.)
 export default defineConfig({
   base: './',
+  define: { __BUILD__: JSON.stringify(new Date().toLocaleString('es-ES', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) },
   plugins: [react(), precache()],
   server: {
     proxy: {

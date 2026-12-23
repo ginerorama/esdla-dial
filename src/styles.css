@@ -424,3 +424,7 @@ input.text:focus { outline: none; border-color: var(--gold); }
 .qp-frac b:last-child { font-weight: normal; color: var(--gold); }
 .qpath-count small { color: var(--muted); font-size: 14px; }
 .qpath.done .qpath-count small { color: var(--gold); }
+
+.update-app { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; padding: 8px 0; color: var(--muted); }
+.update-app button { font-size: 13px; padding: 6px 12px; }
+.update-app [role=status] { flex-basis: 100%; text-align: center; color: var(--gold); }

@@ -10,6 +10,7 @@ import { getSfxVolume, isMuted, play, playStat, setMuted, setSfxVolume } from '.
 import { AudioPanel, MusicTab, PlayerHost } from './MusicTab';
 import { History } from './History';
 import { QuestPath } from './QuestPath';
+import { UpdateApp } from './UpdateApp';
 import { useMusic } from './music';
 
 type Tab = 'threat' | 'quest' | 'decks' | 'music' | 'log';
@@ -166,6 +167,7 @@ function AudioBtn({ onOpenList }: { onOpenList: () => void }) {
           </button>
           <Volume label="Volumen de los efectos" get={getSfxVolume} set={setSfxVolume} disabled={m} onRelease={() => play('tap')} />
           <AudioPanel onOpenList={() => { setOpen(false); onOpenList(); }} />
+          <UpdateApp />
           <button className="wide ghost" onClick={() => setOpen(false)}>Cerrar</button>
         </Sheet>
       )}
@@ -367,6 +369,7 @@ function Setup({ onStart }: { onStart: (g: Game) => void }) {
       <button className="primary big wide" onClick={start} disabled={players.some((p) => p.busy)}>Comenzar partida</button>
       <div style={{ height: 16 }} />
       <History />
+      <UpdateApp />
     </div>
   );
 }

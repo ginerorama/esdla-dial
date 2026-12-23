@@ -10,7 +10,7 @@ createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictM
 
 // Funciona sin conexión una vez instalada (solo en la versión compilada)
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {}));
 }
 // Pide al navegador que no borre los datos guardados (partidas e historial) para liberar espacio
 void navigator.storage?.persist?.().catch(() => {});
