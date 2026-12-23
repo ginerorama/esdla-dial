@@ -1,0 +1,162 @@
+/* Estilo de prueba «Pergamino»: papel con mapa, títulos granate, rombos de bronce y cubierta de cuero.
+   Todo cuelga de html[data-estilo=pergamino]: el estilo clásico no cambia. */
+html[data-estilo=pergamino] {
+  --bg: #f2e9d5; --panel: rgba(255, 251, 240, .72); --line: #cdb98f;
+  --ink: #241a12; --text: #241a12; --muted: #6d5941; --gold: #6b1a1c;
+  --will: #1d4f8a; --threat: #a02a18; --prog: #2b6a35;
+  --bronze: linear-gradient(135deg, #a98a52, #5f4824 55%, #3f2f17);
+  --leather: #4a1516 url(/img/cuero.svg);
+  --title-font: 'Milonga', 'Palatino Linotype', Georgia, serif; --text-font: 'Crimson Text', 'Times New Roman', serif;
+  color-scheme: light;
+
+  body { font-size: 17px; background: var(--bg) url(/img/mapa.svg) center top / 600px auto; }
+  h1, h2, h3, h4 { font-weight: 400; -webkit-text-stroke: .35px; letter-spacing: .01em; }
+  .fog { display: none; }
+
+  /* Botones: papel con filete; los principales, cuero con borde dorado */
+  button { color: var(--ink); background: #fbf5e6; border: 1px solid #b79f6e; border-radius: 3px; font-weight: 700; }
+  button:active:not(:disabled) { border-color: var(--gold); }
+  button.primary, button.gold, .end-round { color: #f8ecd0; background: var(--leather); border: 2px solid #b08d4c; box-shadow: inset 0 0 0 2px #2a0b0b, 0 3px 8px rgba(60,35,10,.35); }
+  .end-round small { color: #f0c9a4; font-family: var(--text-font); font-weight: 400; }
+  button.ghost { background: transparent; }
+  button.danger { color: #8e1f14; border-color: #a02a18; }
+  .note a { color: var(--gold); }
+
+  /* Cabecera y menú: la cubierta */
+  .top, .tabs { background: var(--leather); border: 0; }
+  .top { border-bottom: 5px double #b9985a; box-shadow: 0 3px 8px rgba(40,20,5,.4); }
+  .tabs { border-top: 5px double #b9985a; backdrop-filter: none; }
+  .tabs button { background: none; border: 0; color: #d9bfa0; font-weight: 400; }
+  .tabs button.on { color: #ffe9b8; font-weight: 700; }
+  .tab-ico { opacity: .75; }
+  .round small { color: #e0c6a4; }
+  .round > b { font-weight: 700; font-size: 26px; letter-spacing: .03em; color: #fdf3da; text-shadow: 0 2px 3px #1d0606; }
+  .round .num { position: relative; isolation: isolate; min-width: 34px; margin-left: 8px; font-weight: 700; font-size: 20px; line-height: 34px; vertical-align: 2px; }
+  .round .num::before { content: ''; position: absolute; z-index: -1; inset: 4px; margin: auto; width: 26px; height: 26px; transform: rotate(45deg); background: var(--bronze); border: 1px solid #e2c88e; box-shadow: 0 1px 3px #000; }
+  .mute-btn, .undo-btn, .end-btn { background: rgba(25,6,6,.45); border-color: #b9985a; color: #f3ddb0; border-radius: 50%; }
+  .mute-btn.playing { color: #b6e6a6; border-color: #b6e6a6; }
+  .end-btn { color: #ff9a84; }
+
+  /* Paneles: recuadros de papel con doble filete */
+  .panel, .pcard, .versus, .m-list, .audio-panel { background: var(--panel); border: 1px solid var(--line); border-radius: 3px; box-shadow: inset 0 0 0 3px rgba(255,252,243,.8), inset 0 0 0 4px rgba(205,185,143,.55), 0 2px 6px rgba(90,60,20,.15); }
+  .solo .pcard { background: none; border: 0; box-shadow: none; }
+  .panel h2 { font-size: 20px; text-transform: none; letter-spacing: .01em; }
+  .quest-grid h2 { font-size: 18px; }
+  .row + .row, .log-line + .log-line, .m-list li + li, .setup-player { border-top-color: rgba(120,90,45,.22); }
+  .num, .h-stats b, .h-players b { font-weight: 700; }
+
+  /* − y +: rombos de bronce, como los números de página */
+  .stepper button, .threat-btns .tb { position: relative; isolation: isolate; background: none; border: 0; border-radius: 0; color: #fff4d6; font-weight: 700; text-shadow: 0 1px 2px #000; }
+  .stepper button::before, .threat-btns .tb::before { content: ''; position: absolute; z-index: -1; inset: 0; margin: auto; width: 68%; height: 68%; transform: rotate(45deg); background: var(--bronze); border: 1px solid #d9bd80; border-radius: 3px; box-shadow: inset 0 0 0 2px rgba(35,22,8,.45), 1px 1px 4px rgba(60,35,10,.5); }
+  .threat-btns .tb.plus::before, .stepper.threat button:last-child::before { background: linear-gradient(135deg, #b04a3a, #6b1a1c 55%, #3a0c0d); }
+  .stepper .num { text-shadow: none !important; }
+  .bar { height: 10px; border-radius: 0; background: #e2d4b3; border: 1px solid #b79f6e; }
+  .bar i { border-radius: 0; background: linear-gradient(90deg, #b98a35, #8e1f14); }
+  .dial img { filter: drop-shadow(0 4px 8px rgba(60,35,10,.55)); }
+  .out-tag { color: #8e1f14; text-transform: none; font-size: 20px; }
+
+  /* Misión */
+  .vs-side .num { font-weight: 700; text-shadow: none; }
+  .vs-side small { font: 700 15px var(--title-font); letter-spacing: .02em; text-transform: none; }
+  .vs-mid { font-style: italic; font-family: var(--text-font); letter-spacing: 0; }
+  .vs-res { font-weight: 700; letter-spacing: .01em; }
+  .versus.good { border-color: #4b8a50; box-shadow: inset 0 0 0 3px #f8f6e4, inset 0 0 0 4px rgba(75,138,80,.5); }
+  .versus.bad { border-color: #b0452f; box-shadow: inset 0 0 0 3px #fbf1e4, inset 0 0 0 4px rgba(176,69,47,.5); }
+  .versus.bad .vs-res, .lose, .h-result.lose { color: #a02a18; }
+  .win, .h-result.win { color: #2b6a35; }
+  .h-result { font-weight: 700; text-shadow: none; }
+  .stage.done { border-color: #8a6a34; }
+  .qp-line::before { background: #cbb88f; }
+  .qp-fill { background: #2b6a35; box-shadow: none; }
+  .qp-dot { border-radius: 0; background: #fbf5e6; border-color: #8a6a34; transform: translate(-50%, -50%) rotate(45deg); }
+  .qp-dot.on { background: #2b6a35; border-color: #2b6a35; }
+  .qp-line .qp-dot.goal { border-radius: 0; }
+  .qpath.done .qp-dot.goal { box-shadow: none; }
+  .qp-here { border-radius: 0; background: #ffe9a8; border-color: #2b6a35; box-shadow: 0 1px 3px rgba(60,35,10,.5); transform: translate(-50%, -50%) rotate(45deg); }
+
+  /* Registro: viñetas en rombo */
+  .log-line { color: var(--ink); font-size: 16px; }
+  .log-line i { font-size: 0; }
+  .log-line i::before { content: '◊'; font-size: 17px; line-height: 1.2; }
+  .log-line small { font-size: 13px; }
+  .h-log { color: var(--ink); font-size: 15px; }
+
+  /* Hojas, portada y formularios */
+  .sheet-bg { background: rgba(40,18,8,.55); }
+  .sheet { background: #f5edda url(/img/mapa.svg) center top / 600px auto; border-top: 5px double #8a6a34; border-radius: 0; }
+  .sheet-grip { background: #a88d5a; }
+  .sheet h3 { font-size: 24px; }
+  .banner { border-bottom: 5px double #b9985a; background: var(--leather); height: auto; padding-top: var(--safe-t); }
+  .banner img { display: block; height: 170px; border-bottom: 5px double #b9985a; }
+  .banner::after { display: none; }
+  .banner-text { position: static; padding: 12px 10px 14px; }
+  .banner-text small { font: italic 15px var(--text-font); letter-spacing: 0; text-transform: none; color: #ecd2a4; }
+  .banner-text h1 { color: #fdf3da; text-shadow: 0 2px 3px #1d0606; }
+  input.text { background: #fffaf0; border-color: #b79f6e; border-radius: 2px; }
+  .seg button.sel, .style-switch button.sel { color: #f8ecd0; background: var(--leather); border-color: #b08d4c; box-shadow: none; }
+  .save-warn { font-weight: 600; }
+
+  /* Música */
+  .m-start { color: #fdf3da; background: linear-gradient(rgba(58,16,17,.55), rgba(58,16,17,.75)), url(/img/portada.jpg) center / cover; }
+  .m-start span { background: rgba(40,10,10,.7); border-color: #e2c88e; }
+  .m-now b, .audio-title { color: var(--ink); font-weight: 700; }
+  .m-list-head small { text-transform: none; letter-spacing: 0; font-size: 13px; }
+  .m-list-head b { font-weight: 700; font-size: 18px; }
+  .m-list button { background: none; border: 0; font-weight: 400; font-size: 17px; }
+  .m-list li.on button { background: rgba(107,26,28,.1); color: #6b1a1c; font-weight: 600; }
+  .m-list li.on .n { color: #6b1a1c; }
+  .m-list li.failed .t { color: #8d7c62; text-decoration-color: rgba(0,0,0,.3); }
+  .m-ctrl button { border-radius: 50%; }
+  .m-ctrl button.play { color: #f8ecd0; background: var(--leather); border: 2px solid #b08d4c; }
+  .m-ctrl button.on, .sfx-toggle.on b { color: #2b6a35; border-color: #2b6a35; }
+  .m-err { color: #a02a18; } .m-wait { color: #7a5312; }
+  .audio-panel > small { letter-spacing: 0; }
+  .ad-float-label { background: #fbf5e6; border-color: #b79f6e; }
+
+  /* Mazos e historial */
+  .deck-head b, .deck-group h4, .h-decksec h3 { font-family: var(--title-font); font-weight: 700; }
+  .deck-head b { font-size: 22px; } .deck-group h4 { font-size: 19px; }
+  .deck-heroes .hero { background: #fffaf0; border-width: 2px; border-radius: 3px; }
+  .deck-heroes img { border-radius: 2px; }
+  .deck-card { background: none; border: 0; border-left: 3px solid; border-radius: 0; font: 400 17px var(--text-font); }
+  .deck-card.sph-leadership { border-left-color: #8a3d9c; } .deck-card.sph-tactics { border-left-color: #b0301f; } .deck-card.sph-spirit { border-left-color: #2a7fb8; }
+  .deck-card.sph-lore { border-left-color: #2f7d3a; } .deck-card.sph-neutral { border-left-color: #8b8376; } .deck-card.sph-baggins { border-left-color: #b98a1c; } .deck-card.sph-fellowship { border-left-color: #a8601c; }
+  .deck-card .cost { font-size: 13px; background: #e6d9ba; border-radius: 0; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); min-width: 28px; width: 28px; height: 28px; margin: 0; }
+  .deck-ok { color: #2b6a35; font-size: 14px; }
+  .deck-clear, .card-arrow { background: #fbf5e6; }
+  .h-item { background: rgba(255,250,240,.7); font-weight: 400; }
+  .h-item.win > i { color: #2b6a35; } .h-item.lose > i { color: #a02a18; }
+  .h-main b { font-weight: 700; font-size: 17px; } .h-main small { font-size: 14px; }
+  .h-deck { background: none; border: 0; }
+  .h-stats div, .h-players div { background: rgba(255,250,240,.7); border-color: var(--line); border-radius: 3px; }
+  .end-choices .win { color: #f1f8e6; background: #2b6a35; border-color: #1c4a24; } .end-choices .lose { color: #fbeadf; background: var(--leather); border-color: #b08d4c; }
+
+  /* Símbolos (public/img/simbolos), del color del texto */
+  .vs-side small::before, .quest-grid h2::before, .tab-ico::before, .deck-card::before, .deck-heroes small::before {
+    content: ''; display: inline-block; width: 1em; height: 1em; background: currentColor; -webkit-mask: var(--sim) center / contain no-repeat; mask: var(--sim) center / contain no-repeat;
+  }
+  .vs-side small::before, .quest-grid h2::before { margin-right: 6px; vertical-align: -2px; }
+  .vs-side.will, .quest-grid .panel:first-child { --sim: url(/img/simbolos/voluntad.svg); }
+  .vs-side.threat, .quest-grid .panel:last-child { --sim: url(/img/simbolos/amenaza.svg); }
+  .vs-side.will small { color: var(--will); } .vs-side.threat small { color: var(--threat); }
+  .tab-ico > * { display: none; }
+  .tab-ico::before { width: 24px; height: 24px; }
+  .tabs button:nth-child(1) { --sim: url(/img/simbolos/amenaza.svg); } .tabs button:nth-child(2) { --sim: url(/img/simbolos/mision.svg); }
+  .tabs button:nth-child(3) { --sim: url(/img/simbolos/mazos.svg); } .tabs button:nth-child(4) { --sim: url(/img/simbolos/musica.svg); }
+  .tabs button:nth-child(5) { --sim: url(/img/simbolos/registro.svg); }
+  .sph-leadership { --sim: url(/img/simbolos/liderazgo.svg); --esf: #7a3a8e; } .sph-lore { --sim: url(/img/simbolos/saber.svg); --esf: #1f7a45; }
+  .sph-spirit { --sim: url(/img/simbolos/espiritu.svg); --esf: #1f86ad; } .sph-tactics { --sim: url(/img/simbolos/tactica.svg); --esf: #9c2a22; }
+  .sph-neutral, .sph-baggins, .sph-fellowship { --sim: url(/img/simbolos/neutral.svg); --esf: #7d705c; }
+  .deck-card::before { flex: none; width: 20px; height: 20px; background: var(--esf, #7d705c); }
+  .deck-card { border-left: 0; }
+  .deck-heroes small { color: var(--esf); font-size: 13px; }
+  .deck-heroes small::before { margin-right: 4px; vertical-align: -2px; }
+
+  /* Ajustes */
+  .round > b { font-size: 23px; font-weight: 400; }
+  .round .num { min-width: 30px; margin-left: 5px; font-weight: 400; }
+  .top { padding-left: 8px; padding-right: 8px; }
+  .top-right { gap: 4px; } .mute-btn, .undo-btn, .end-btn { width: 42px; height: 42px; }
+  .stage .row { gap: 4px; } .stage .row-name { white-space: normal; }
+  .note.center { margin: 0 0 14px; }
+}
