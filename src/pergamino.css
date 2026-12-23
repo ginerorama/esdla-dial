@@ -1,7 +1,7 @@
 /* Estilo de prueba «Pergamino»: papel con mapa, títulos granate, rombos de bronce y cubierta de cuero.
    Todo cuelga de html[data-estilo=pergamino]: el estilo clásico no cambia. */
 html[data-estilo=pergamino] {
-  --bg: #f2e9d5; --panel: rgba(255, 251, 240, .72); --line: #cdb98f;
+  --bg: #f2e9d5; --panel: rgba(253, 246, 228, .91); --line: #cdb98f;
   --ink: #241a12; --text: #241a12; --muted: #6d5941; --gold: #6b1a1c;
   --will: #1d4f8a; --threat: #a02a18; --prog: #2b6a35;
   --bronze: linear-gradient(135deg, #a98a52, #5f4824 55%, #3f2f17);
@@ -9,7 +9,9 @@ html[data-estilo=pergamino] {
   --title-font: 'Milonga', 'Palatino Linotype', Georgia, serif; --text-font: 'Crimson Text', 'Times New Roman', serif;
   color-scheme: light;
 
-  body { font-size: 17px; background: var(--bg) url(/img/mapa.svg) center top / 600px auto; }
+  body { font-size: 17px; background: var(--bg); }
+  /* Capa fija: en iPhone «background-attachment: fixed» no es fiable */
+  body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: url(/img/mapa.svg) 55% center / cover no-repeat; }
   h1, h2, h3, h4 { font-weight: 400; -webkit-text-stroke: .35px; letter-spacing: .01em; }
   .fog { display: none; }
 
@@ -86,7 +88,7 @@ html[data-estilo=pergamino] {
 
   /* Hojas, portada y formularios */
   .sheet-bg { background: rgba(40,18,8,.55); }
-  .sheet { background: #f5edda url(/img/mapa.svg) center top / 600px auto; border-top: 5px double #8a6a34; border-radius: 0; }
+  .sheet { background: #f5edda url(/img/mapa.svg) 55% center / cover no-repeat; border-top: 5px double #8a6a34; border-radius: 0; }
   .sheet-grip { background: #a88d5a; }
   .sheet h3 { font-size: 24px; }
   .banner { border-bottom: 5px double #b9985a; background: var(--leather); height: auto; padding-top: var(--safe-t); }
@@ -158,4 +160,10 @@ html[data-estilo=pergamino] {
   .top-right { gap: 4px; } .mute-btn, .undo-btn, .end-btn { width: 42px; height: 42px; }
   .stage .row { gap: 4px; } .stage .row-name { white-space: normal; }
   .note.center { margin: 0 0 14px; }
+
+  /* Textos sueltos sobre el mapa: tira de papel para que se lean */
+  .note.center, .music-tab > .note, .m-now, .m-list-head, .style-switch, .update-app { background: rgba(250, 241, 219, .88); box-shadow: 0 0 6px 4px rgba(250, 241, 219, .88); border-radius: 3px; }
+  .note.center, .music-tab > .note { color: #4f3f2b; width: fit-content; margin-left: auto; margin-right: auto; padding: 0 6px; }
+  .sheet { background-image: linear-gradient(rgba(250, 241, 219, .8), rgba(250, 241, 219, .8)), url(/img/mapa.svg); background-size: cover; background-position: 55% center; }
+  .style-switch, .update-app { color: #4f3f2b; }
 }
