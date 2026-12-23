@@ -1,4 +1,4 @@
-"""Dibuja public/img/mapa.svg: mapa propio de la Tierra Media para el fondo del estilo «Pergamino»."""
+"""Dibuja arte/mapa.svg: mapa propio de la Tierra Media para el fondo del estilo «Pergamino»."""
 import math, random
 random.seed(11)
 o = []
@@ -65,7 +65,7 @@ for i in range(8):
 t = lambda x, y, s, txt, rot=0: f'<text x="{x}" y="{y}" font-size="{s}" transform="rotate({rot} {x} {y})">{txt}</text>'
 txt = [t(357,140,9,'La Comarca'), t(430,110,12,'ERIADOR',-8), t(470,262,8,'Dunland'), t(552,300,14,'ROHAN',8), t(500,357,13,'GONDOR',6), t(766,366,15,'MORDOR',3), t(628,240,9,'Bosque Negro'), t(700,135,8,'Erebor'), t(462,186,7.5,'Rivendel'),
        t(616,362,8,'Ithilien',-70), t(800,262,13,'RHÛN',10), t(620,480,14,'HARAD'), t(430,415,10,'Bahía de Belfalas'), t(160,300,16,'El Gran Mar',-8), t(300,40,8,'Forochel'), t(590,38,9,'Montes Grises')]
-open('public/img/mapa.svg', 'w').write(
+open('arte/mapa.svg', 'w').write(
  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 562" width="2000" height="1124" preserveAspectRatio="xMidYMid slice"><defs>'
  '<radialGradient id="v" cx=".53" cy=".5" r=".75"><stop offset=".35" stop-color="#efe2c0"/><stop offset="1" stop-color="#d9c493"/></radialGradient>'
  '<radialGradient id="m"><stop offset="0" stop-color="#a5803f" stop-opacity=".22"/><stop offset="1" stop-color="#a5803f" stop-opacity="0"/></radialGradient></defs>'

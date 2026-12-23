@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { MAX_THREAT } from './game';
-import { playStat, type Stat } from './sound';
+import { click } from './sound';
+
+type Stat = 'will' | 'threat' | 'quest' | 'prog';
 
 export const buzz = (ms = 8) => { try { navigator.vibrate?.(ms); } catch { /* iOS no vibra */ } };
 
@@ -17,16 +19,16 @@ export function HoldButton({ onStep, className, children, label, disabled }: {
   const start = (e: React.PointerEvent) => {
     if (disabled || e.button > 0) return;
     e.preventDefault();
-    step.current(); buzz();
+    step.current(); click(); buzz();
     let delay = 420;
-    const loop = () => { step.current(); buzz(4); delay = Math.max(70, delay * 0.8); timer.current = window.setTimeout(loop, delay); };
+    const loop = () => { step.current(); click(); buzz(4); delay = Math.max(70, delay * 0.8); timer.current = window.setTimeout(loop, delay); };
     timer.current = window.setTimeout(loop, delay);
   };
   return (
-    <button type="button" className={className} aria-label={label} disabled={disabled}
+    <button type="button" data-paso className={className} aria-label={label} disabled={disabled}
       onPointerDown={start} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}
       onContextMenu={(e) => e.preventDefault()}
-      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onStep(); } }}>
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onStep(); click(); } }}>
       {children}
     </button>
   );
@@ -38,9 +40,9 @@ export function Stepper({ value, onChange, min = 0, tone, size = 'md', label }: 
 }) {
   return (
     <div className={`stepper ${size} ${tone ?? ''}`}>
-      <HoldButton label={`Restar ${label}`} onStep={() => { playStat(tone ?? 'quest', false, value - 1); onChange(-1); }} disabled={value <= min}>−</HoldButton>
+      <HoldButton label={`Restar ${label}`} onStep={() => { onChange(-1); }} disabled={value <= min}>−</HoldButton>
       <Num value={value} />
-      <HoldButton label={`Sumar ${label}`} onStep={() => { playStat(tone ?? 'quest', true, value + 1); onChange(1); }}>+</HoldButton>
+      <HoldButton label={`Sumar ${label}`} onStep={() => { onChange(1); }}>+</HoldButton>
     </div>
   );
 }
@@ -123,9 +125,31 @@ export function Sheet({ title, onClose, children, className = '' }: { title: str
     };
   }, []);
 
+  // Al cerrarse, por el camino que sea, una copia de la hoja baja y se desvanece; la real ya no está
+  useLayoutEffect(() => {
+    const bg = ref.current!.parentElement!;
+    return () => {
+      const old = ref.current ?? bg.querySelector<HTMLDivElement>('.sheet')!;
+      const from = old.style.transform || 'none', top = old.scrollTop;
+      const ghost = bg.cloneNode(true) as HTMLElement;
+      queueMicrotask(() => {
+        if (bg.isConnected) return; // sigue abierta (React la remonta en desarrollo)
+        const sheet = ghost.querySelector<HTMLElement>('.sheet')!;
+        ghost.classList.add('closing');
+        ghost.setAttribute('aria-hidden', 'true');
+        document.body.append(ghost);
+        sheet.scrollTop = top;
+        const o = { duration: 220, easing: 'cubic-bezier(.4,0,.8,.4)', fill: 'forwards' } as const;
+        ghost.querySelector('.sheet-veil')!.animate([{ opacity: 1 }, { opacity: 0 }], o);
+        sheet.animate([{ transform: from }, { transform: 'translateY(100%)' }], o).finished.catch(() => {}).then(() => ghost.remove());
+      });
+    };
+  }, []);
+
   // Se monta en <body> para quedar por encima de todo, se abra desde donde se abra
   return createPortal(
     <div className="sheet-bg" onClick={(e) => { e.stopPropagation(); onClose(); }}>
+      <div className="sheet-veil" />
       <div ref={ref} className={`sheet ${className}`} onClick={(e) => e.stopPropagation()}>
         <div className="sheet-grip" />
         <h3>{title}</h3>

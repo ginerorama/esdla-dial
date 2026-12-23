@@ -6,7 +6,7 @@ function canScrollUp(el: Element | null): boolean {
   for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
     if (e.scrollTop > 0 && /auto|scroll/.test(getComputedStyle(e).overflowY)) return true;
   }
-  return false;
+  return (document.scrollingElement?.scrollTop ?? 0) > 0; // la página entera también cuenta
 }
 
 export function blockPullToRefresh() {

@@ -4,9 +4,11 @@ import App from './App';
 import './styles.css';
 import './pergamino.css';
 import { initStyle } from './theme';
+import { initClicks } from './sound';
 import { blockPullToRefresh } from './noRefresh';
 
 blockPullToRefresh();
+initClicks();
 initStyle();
 
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);

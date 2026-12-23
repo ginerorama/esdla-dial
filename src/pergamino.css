@@ -5,15 +5,16 @@ html[data-estilo=pergamino] {
   --ink: #241a12; --text: #241a12; --muted: #6d5941; --gold: #6b1a1c;
   --will: #1d4f8a; --threat: #a02a18; --prog: #2b6a35;
   --bronze: linear-gradient(135deg, #a98a52, #5f4824 55%, #3f2f17);
-  --leather: #4a1516 url(/img/cuero.svg);
+  --leather: #4a1516 url(/img/cuero.jpg) 0 0 / 320px;
   --title-font: 'Milonga', 'Palatino Linotype', Georgia, serif; --text-font: 'Crimson Text', 'Times New Roman', serif;
   color-scheme: light;
 
   body { font-size: 17px; background: var(--bg); }
-  /* Capa fija: en iPhone «background-attachment: fixed» no es fiable */
-  body::before { content: ''; position: fixed; inset: -8px; z-index: -2; background: url(/img/mapa.svg) 55% center / cover no-repeat; filter: blur(1.1px) saturate(.8); opacity: .5; }
-  /* Velo de papel: más denso en el centro, así el mapa asoma sobre todo por los bordes */
-  body::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(ellipse 75% 60% at 50% 48%, rgba(246, 237, 216, .62), rgba(246, 237, 216, .12) 100%), radial-gradient(ellipse at center, transparent 60%, rgba(140, 100, 45, .2)); }
+  /* Capa fija con el mapa ya suavizado (arte/mapa.svg): sin filtros, para que todo se mueva fluido */
+  body::before {
+    content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 60%, rgba(140, 100, 45, .2)), radial-gradient(ellipse 75% 60% at 50% 48%, rgba(246, 237, 216, .62), rgba(246, 237, 216, .12) 100%), url(/img/mapa.jpg) 55% center / cover no-repeat;
+  }
   h1, h2, h3, h4 { font-weight: 400; -webkit-text-stroke: .35px; letter-spacing: .01em; }
   .fog { display: none; }
 
@@ -89,8 +90,8 @@ html[data-estilo=pergamino] {
   .h-log { color: var(--ink); font-size: 15px; }
 
   /* Hojas, portada y formularios */
-  .sheet-bg { background: rgba(40,18,8,.55); }
-  .sheet { background: #f5edda url(/img/mapa.svg) 55% center / cover no-repeat; border-top: 5px double #8a6a34; border-radius: 18px 18px 0 0; }
+  .sheet-veil { background: rgba(40,18,8,.55); }
+  .sheet { background: #f5edda; border-top: 5px double #8a6a34; border-radius: 18px 18px 0 0; }
   .sheet-grip { background: #a88d5a; }
   .sheet h3 { font-size: 24px; }
   .banner { border-bottom: 5px double #b9985a; background: var(--leather); height: auto; padding-top: var(--safe-t); }
@@ -166,7 +167,6 @@ html[data-estilo=pergamino] {
   /* Textos sueltos sobre el mapa: halo de papel para que se lean */
   .note.center, .music-tab > .note, .m-now, .m-list-head, .style-switch, .update-app { background: rgba(246, 237, 216, .6); box-shadow: 0 0 10px 6px rgba(246, 237, 216, .6); border-radius: 12px; }
   .note.center, .music-tab > .note { color: #4f3f2b; width: fit-content; margin-left: auto; margin-right: auto; padding: 0 6px; }
-  .sheet { background-image: linear-gradient(rgba(248, 240, 221, .92), rgba(248, 240, 221, .92)), url(/img/mapa.svg); background-size: cover; background-position: 55% center; }
   .style-switch, .update-app { color: #4f3f2b; }
 
   /* Logo entre la cabecera y el dial, con sombra negra suave */

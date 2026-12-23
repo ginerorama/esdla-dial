@@ -1,9 +1,0 @@
-Pon aquí los sonidos (mejor .m4a o .mp3; también valen .m4a, .wav y .ogg, pero el iPhone no lee bien .ogg).
-Si falta alguno, la app usa el sonido sintético de siempre.
-
-amenaza-mas  / amenaza-menos      → +/− amenaza (dial y área de preparación; más grave cuanta más amenaza)
-mision-mas   / mision-menos       → +/− puntos de misión
-progreso-mas / progreso-menos     → +/− progreso
-exito / fracaso / empate          → resolver la misión (suenan junto con la animación)
-fin-ronda, etapa, inicio, eliminado
-toque, pestana, deshacer, abrir, quitar   → interfaz

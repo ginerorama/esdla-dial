@@ -1,12 +1,12 @@
 import { DecksTab } from './Decks';
 import { loadDeck, type Deck } from './ringsdb';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   MAX_THREAT, isOut, recordGame, type Result, lastSetup, load, newGame, questDiff, reduce, save, saveSetup, totalWill,
   type Action, type Game, type LogEntry,
 } from './game';
 import { HoldButton, Num, Sheet, Stepper, ThreatDial, Volume, buzz } from './ui';
-import { getSfxVolume, isMuted, play, playStat, setMuted, setSfxVolume } from './sound';
+import { click, getSfxVolume, isMuted, setMuted, setSfxVolume } from './sound';
 import { AudioPanel, MusicTab, PlayerHost } from './MusicTab';
 import { History } from './History';
 import { QuestPath } from './QuestPath';
@@ -45,15 +45,6 @@ function Play({ game, undo, setSaved }: {
   });
   useEffect(() => { try { sessionStorage.setItem(TAB_KEY, tab); } catch { /* */ } }, [tab]);
   const [confirm, setConfirm] = useState<'round' | 'end' | null>(null);
-  useEffect(() => { if (confirm) play('open'); }, [confirm]);
-
-  // Suena cuando un jugador llega a 50 de amenaza
-  const outCount = game.players.filter(isOut).length;
-  const prevOut = useRef(outCount);
-  useEffect(() => {
-    if (outCount > prevOut.current) setTimeout(() => play('eliminated'), 250);
-    prevOut.current = outCount;
-  }, [outCount]);
 
   const dispatch = useCallback((a: Action) => {
     setSaved((s) => {
@@ -64,10 +55,10 @@ function Play({ game, undo, setSaved }: {
     });
   }, [setSaved]);
 
-  const doUndo = () => { buzz(); play('undo'); setSaved((s) => (s && s.undo.length ? { game: s.undo[s.undo.length - 1], undo: s.undo.slice(0, -1) } : s)); };
+  const doUndo = () => { buzz(); setSaved((s) => (s && s.undo.length ? { game: s.undo[s.undo.length - 1], undo: s.undo.slice(0, -1) } : s)); };
 
-  const finish = (r: Result) => { buzz(30); play(r === 'victoria' ? 'success' : r === 'derrota' ? 'fail' : 'tap'); recordGame(game, r); sessionStorage.removeItem(TAB_KEY); setSaved(null); };
-  const endRound = () => { buzz(20); play('round'); setConfirm(null); dispatch({ t: 'endRound' }); };
+  const finish = (r: Result) => { buzz(30); recordGame(game, r); sessionStorage.removeItem(TAB_KEY); setSaved(null); };
+  const endRound = () => { buzz(20); setConfirm(null); dispatch({ t: 'endRound' }); };
 
   const tone = tab === 'quest' ? 'blue' : tab === 'threat' ? 'red' : tab === 'music' ? 'green' : tab === 'decks' ? 'blue' : 'gold';
 
@@ -113,7 +104,7 @@ function Play({ game, undo, setSaved }: {
         <Sheet title={`Terminar la ronda ${game.round}`} onClose={() => setConfirm(null)}>
           <p className="note center">Cada jugador sube 1 de amenaza y empieza la ronda {game.round + 1}.</p>
           <button className="wide primary big" onClick={endRound}>Fin de ronda · +1 amenaza</button>
-          <button className="wide ghost" onClick={() => { play('tap'); setConfirm(null); }}>Cancelar</button>
+          <button className="wide ghost" onClick={() => { setConfirm(null); }}>Cancelar</button>
         </Sheet>
       )}
       {confirm === 'end' && (
@@ -125,7 +116,7 @@ function Play({ game, undo, setSaved }: {
           </div>
           <button className="wide" onClick={() => finish('abandonada')}>Abandonada (guardar igualmente)</button>
           <button className="wide danger" onClick={() => setSaved(null)}>Terminar sin guardar</button>
-          <button className="wide ghost" onClick={() => { play('tap'); setConfirm(null); }}>Cancelar</button>
+          <button className="wide ghost" onClick={() => { setConfirm(null); }}>Cancelar</button>
         </Sheet>
       )}
     </div>
@@ -152,10 +143,10 @@ function AudioBtn({ onOpenList }: { onOpenList: () => void }) {
   const [open, setOpen] = useState(false);
   const [m, setM] = useState(isMuted);
   const music = useMusic();
-  const toggleSfx = () => { const v = !m; setMuted(v); setM(v); buzz(); if (!v) play('tap'); };
+  const toggleSfx = () => { const v = !m; setMuted(v); setM(v); buzz(); if (!v) click(); };
   return (
     <>
-      <button className={`mute-btn ${music.playing ? 'playing' : ''}`} onClick={() => { buzz(); play('open'); setOpen(true); }} aria-label="Audio">
+      <button className={`mute-btn ${music.playing ? 'playing' : ''}`} onClick={() => { buzz(); setOpen(true); }} aria-label="Audio">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" fillOpacity=".25" />
           {m && !music.playing ? <path d="M16.5 9.5l5 5M21.5 9.5l-5 5" /> : <><path d="M16 9a4 4 0 0 1 0 6" /><path d="M18.5 6.5a7.5 7.5 0 0 1 0 11" /></>}
@@ -166,7 +157,7 @@ function AudioBtn({ onOpenList }: { onOpenList: () => void }) {
           <button className={`wide sfx-toggle ${m ? '' : 'on'}`} onClick={toggleSfx}>
             Efectos de sonido <b>{m ? 'Desactivados' : 'Activados'}</b>
           </button>
-          <Volume label="Volumen de los efectos" get={getSfxVolume} set={setSfxVolume} disabled={m} onRelease={() => play('tap')} />
+          <Volume label="Volumen de los efectos" get={getSfxVolume} set={setSfxVolume} disabled={m} onRelease={click} />
           <AudioPanel onOpenList={() => { setOpen(false); onOpenList(); }} />
           <StyleSwitch />
       <UpdateApp />
@@ -189,9 +180,9 @@ function ThreatTab({ game, dispatch, onEndRound }: { game: Game; dispatch: (a: A
           <section key={p.id} className={`pcard ${out ? 'out' : ''}`}>
             <ThreatDial value={p.threat} />
             <div className="threat-btns">
-              <HoldButton label="Restar amenaza" className="tb minus" onStep={() => { playStat('threat', false, p.threat - 1); dispatch({ t: 'threat', player: p.id, delta: -1 }); }} disabled={p.threat <= 0}>−</HoldButton>
+              <HoldButton label="Restar amenaza" className="tb minus" onStep={() => { dispatch({ t: 'threat', player: p.id, delta: -1 }); }} disabled={p.threat <= 0}>−</HoldButton>
               <div className="bar"><i style={{ width: `${Math.min(100, (p.threat / MAX_THREAT) * 100)}%` }} /></div>
-              <HoldButton label="Sumar amenaza" className="tb plus" onStep={() => { playStat('threat', true, p.threat + 1); dispatch({ t: 'threat', player: p.id, delta: 1 }); }}>+</HoldButton>
+              <HoldButton label="Sumar amenaza" className="tb plus" onStep={() => { dispatch({ t: 'threat', player: p.id, delta: 1 }); }}>+</HoldButton>
             </div>
             {out && <div className="out-tag">Eliminado · amenaza {MAX_THREAT}</div>}
           </section>
@@ -248,7 +239,7 @@ function QuestTab({ game, dispatch }: { game: Game; dispatch: (a: Action) => voi
           <Stepper label="progreso" tone="prog" value={game.progress} onChange={(delta) => dispatch({ t: 'progress', delta })} />
         </div>
         {qp > 0 && <QuestPath progress={game.progress} total={qp} />}
-        <button className={`wide ${done ? 'gold' : 'ghost'}`} onClick={() => { buzz(20); play('stage'); dispatch({ t: 'advanceStage' }); }}>
+        <button className={`wide ${done ? 'gold' : 'ghost'}`} onClick={() => { buzz(20); dispatch({ t: 'advanceStage' }); }}>
           {done ? '★ ¡Etapa completada! Avanzar' : 'Avanzar a la siguiente etapa'}
         </button>
       </section>
@@ -301,7 +292,7 @@ function Setup({ onStart }: { onStart: (g: Game) => void }) {
   })));
 
   const setCount = (n: number) => {
-    buzz(); play('tap');
+    buzz();
     setPlayers((ps) => Array.from({ length: n }, (_, i) => ps[i] ?? { name: `Jugador ${i + 1}`, threat: 28, link: '' }));
   };
   const upd = (i: number, v: Partial<SP>) => setPlayers((ps) => ps.map((p, j) => (j === i ? { ...p, ...v } : p)));
@@ -313,14 +304,14 @@ function Setup({ onStart }: { onStart: (g: Game) => void }) {
       const deck = await loadDeck(link);
       // La amenaza inicial pasa a ser la del mazo (se puede seguir ajustando)
       upd(i, { deck, busy: false, link: deck.url, threat: Math.min(49, deck.threat) });
-      play('stage');
+     
     } catch (e) {
       upd(i, { deck: undefined, busy: false, err: (e as Error).message || 'No se ha podido cargar el mazo.' });
     }
   };
 
   const start = () => {
-    buzz(20); play('start');
+    buzz(20);
     const ps = players.map((p, i) => ({ name: p.name.trim() || `Jugador ${i + 1}`, threat: p.threat, deck: p.deck }));
     saveSetup({ scenario: scenario.trim(), players: ps });
     onStart(newGame(scenario.trim(), ps));
