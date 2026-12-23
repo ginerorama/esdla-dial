@@ -321,6 +321,7 @@ function Setup({ onStart }: { onStart: (g: Game) => void }) {
     <div className="setup">
       <div className="banner">
         <img src="./img/portada.jpg" alt="" />
+        <img className="solo-pergamino logo" src="./img/logo.png" alt="El Señor de los Anillos: El juego de cartas" draggable={false} />
         <div className="banner-text">
           <small>El Señor de los Anillos · LCG</small>
           <h1>ESDLA Tracker</h1>
@@ -365,6 +366,12 @@ function Setup({ onStart }: { onStart: (g: Game) => void }) {
       <History />
       <StyleSwitch />
       <UpdateApp />
+      <footer className="credits">
+        <p><b>Creado por Joaquin Giner Lamia</b></p>
+        <p>Aplicación gratuita con licencia Creative Commons.</p>
+        <p>«El Señor de los Anillos: El juego de cartas» (LCG), su logotipo e ilustraciones son propiedad de Fantasy Flight Games. «El Señor de los Anillos» y sus personajes y lugares son marcas de Middle-earth Enterprises. La licencia no incluye ese material.</p>
+        <p>Aplicación no oficial, hecha por aficionados y sin relación con esas empresas. Mazos de RingsDB y listas de música de Melodice.</p>
+      </footer>
     </div>
   );
 }

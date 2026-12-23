@@ -434,3 +434,7 @@ input.text:focus { outline: none; border-color: var(--gold); }
 
 /* Elementos que solo existen en el estilo de prueba */
 html:not([data-estilo=pergamino]) .solo-pergamino { display: none; }
+
+.credits { margin-top: 18px; padding: 14px 6px 4px; border-top: 1px solid var(--line); text-align: center; font-size: 12px; line-height: 1.45; color: var(--muted); }
+.credits p { margin: 0 0 6px; }
+.credits b { font: 15px var(--title-font); color: var(--gold); }
