@@ -9,6 +9,7 @@ import { HoldButton, Num, Sheet, Stepper, ThreatDial, Volume, buzz } from './ui'
 import { getSfxVolume, isMuted, play, playStat, setMuted, setSfxVolume } from './sound';
 import { AudioPanel, MusicTab, PlayerHost } from './MusicTab';
 import { History } from './History';
+import { QuestPath } from './QuestPath';
 import { useMusic } from './music';
 
 type Tab = 'threat' | 'quest' | 'decks' | 'music' | 'log';
@@ -241,7 +242,7 @@ function QuestTab({ game, dispatch }: { game: Game; dispatch: (a: Action) => voi
           <span className="row-name">Progreso</span>
           <Stepper label="progreso" tone="prog" value={game.progress} onChange={(delta) => dispatch({ t: 'progress', delta })} />
         </div>
-        {qp > 0 && <div className="bar prog"><i style={{ width: `${Math.min(100, (game.progress / qp) * 100)}%` }} /></div>}
+        {qp > 0 && <QuestPath progress={game.progress} total={qp} />}
         <button className={`wide ${done ? 'gold' : 'ghost'}`} onClick={() => { buzz(20); play('stage'); dispatch({ t: 'advanceStage' }); }}>
           {done ? '★ ¡Etapa completada! Avanzar' : 'Avanzar a la siguiente etapa'}
         </button>

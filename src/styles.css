@@ -136,8 +136,6 @@ button.wide { width: 100%; display: block; }
 .threat-btns .tb.minus { color: #d8ccb0; }
 .bar { flex: 1; height: 8px; border-radius: 4px; background: rgba(255,255,255,.08); overflow: hidden; }
 .bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #d4a64a, #d6452f); transition: width .5s; }
-.bar.prog { margin: 6px 0 12px; }
-.bar.prog i { background: linear-gradient(90deg, #2f9d3e, #8ff08a); }
 
 /* ---------------------------------------------------------------- Misión */
 .versus {
@@ -399,3 +397,30 @@ input.text:focus { outline: none; border-color: var(--gold); }
 .audio-panel .volume { align-self: stretch; width: 100%; box-sizing: border-box; }
 
 .save-warn { position: fixed; z-index: 95; left: 12px; right: 12px; top: calc(env(safe-area-inset-top) + 64px); padding: 8px 12px; font-size: 13px; text-align: center; color: #ffd9cc; background: #4a1a12; border: 1px solid #d6452f; border-radius: 10px; pointer-events: none; }
+
+/* Progreso de la etapa: sendero entre montañas */
+.qpath { margin: 8px 0 12px; }
+.qpath svg { display: block; width: 100%; filter: drop-shadow(0 4px 10px rgba(0,0,0,.6)); }
+.qp-trail, .qp-lit, .qp-halo { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.qp-trail { stroke: #8a7650; stroke-opacity: .6; stroke-width: 2.5; stroke-dasharray: 1 5; }
+.qp-halo { stroke: #ffd86b; stroke-opacity: .22; stroke-width: 10; }
+.qp-lit { stroke-width: 4; }
+.qp-clip { transform-origin: 0 0; transition: transform .6s cubic-bezier(.3,.8,.3,1); }
+.qp-mark { fill: #1a1710; stroke: #a8987a; stroke-width: .9; transition: fill .5s, stroke .5s; }
+.qp-mark.on { fill: #fff3c4; stroke: #3b2c0c; }
+.qp-goal path { fill: #6d5a30; stroke: #1a1408; stroke-width: 1; transition: fill .5s; }
+.qp-sun { opacity: .4; transition: opacity .8s; }
+.qp-lamp { transition: transform .6s cubic-bezier(.3,.8,.3,1); }
+.qp-lamp path { fill: #fff6d8; stroke: #7a5312; stroke-width: 1; }
+.qp-lamp circle { animation: qp-flicker 2.4s ease-in-out infinite; }
+.qpath.done .qp-goal path { fill: #ffe9a8; filter: drop-shadow(0 0 6px #ffc850); }
+.qpath.done .qp-sun { opacity: 1; }
+@keyframes qp-flicker { 50% { opacity: .6; } }
+@media (prefers-reduced-motion: reduce) { .qp-lamp circle { animation: none; } }
+.qpath-count { display: flex; align-items: baseline; justify-content: center; gap: 12px; margin-top: 6px; }
+.qp-frac { display: inline-flex; align-items: baseline; gap: 6px; font: 26px/1 var(--title-font); }
+.qp-frac .num { font: inherit; min-width: 0; color: var(--prog); }
+.qp-frac i { font-style: normal; color: var(--muted); }
+.qp-frac b:last-child { font-weight: normal; color: var(--gold); }
+.qpath-count small { color: var(--muted); font-size: 14px; }
+.qpath.done .qpath-count small { color: var(--gold); }
