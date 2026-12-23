@@ -15,3 +15,7 @@ La pestaña Música usa las listas de [Melodice.org](https://melodice.org) (víd
 Buscar otros juegos necesita un intermediario porque Melodice no admite peticiones desde otras webs (CORS):
 - con `npm run dev`, lo hace el propio servidor (`vite.config.ts`);
 - publicada en Netlify, lo hace la regla de `public/_redirects`. En otros hostings (GitHub Pages…) la búsqueda no funcionará, pero la lista de ESDLA sí.
+
+## Licencia
+
+[CC BY-NC 4.0](LICENSE.md) © 2026 Joaquin Giner Lamia. No incluye el material de terceros.

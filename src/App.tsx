@@ -1,6 +1,6 @@
 import { DecksTab } from './Decks';
 import { loadDeck, type Deck } from './ringsdb';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   MAX_THREAT, isOut, recordGame, type Result, lastSetup, load, newGame, questDiff, reduce, save, saveSetup, totalWill,
   type Action, type Game, type LogEntry,
@@ -11,6 +11,7 @@ import { AudioPanel, MusicTab, PlayerHost } from './MusicTab';
 import { History } from './History';
 import { QuestPath } from './QuestPath';
 import { UpdateApp } from './UpdateApp';
+import { useSwipeTabs } from './useSwipeTabs';
 import { Counters } from './Counters';
 import { StyleSwitch } from './StyleSwitch';
 import { useMusic } from './music';
@@ -46,6 +47,8 @@ function Play({ game, undo, setSaved }: {
   });
   useEffect(() => { try { sessionStorage.setItem(TAB_KEY, tab); } catch { /* */ } }, [tab]);
   const [confirm, setConfirm] = useState<'round' | 'end' | null>(null);
+  const content = useRef<HTMLElement>(null);
+  useSwipeTabs(content, TABS, tab, setTab);
 
   const dispatch = useCallback((a: Action) => {
     setSaved((s) => {
@@ -81,7 +84,7 @@ function Play({ game, undo, setSaved }: {
         </div>
       </header>
 
-      <main className={`content ${tab === 'music' ? 'fixed' : ''}`}>
+      <main ref={content} className={`content ${tab === 'music' ? 'fixed' : ''}`}>
         {tab === 'threat' && <ThreatTab game={game} dispatch={dispatch} onEndRound={() => setConfirm('round')} />}
         {tab === 'quest' && <QuestTab game={game} dispatch={dispatch} />}
         {tab === 'decks' && <DecksTab players={game.players} />}
@@ -367,7 +370,7 @@ function Setup({ onStart }: { onStart: (g: Game) => void }) {
       <UpdateApp />
       <footer className="credits">
         <p><b>Creado por Joaquin Giner Lamia</b></p>
-        <p>Aplicación gratuita con licencia Creative Commons.</p>
+        <p>Aplicación gratuita con licencia <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.es" target="_blank" rel="noreferrer license">Creative Commons BY-NC 4.0</a>: puedes usarla y modificarla citando al autor, sin fines comerciales.</p>
         <p>«El Señor de los Anillos: El juego de cartas» (LCG), su logotipo e ilustraciones son propiedad de Fantasy Flight Games. «El Señor de los Anillos» y sus personajes y lugares son marcas de Middle-earth Enterprises. La licencia no incluye ese material.</p>
         <p>Aplicación no oficial, hecha por aficionados y sin relación con esas empresas. Mazos de RingsDB y listas de música de Melodice.</p>
       </footer>
