@@ -426,3 +426,6 @@ input.text:focus { outline: none; border-color: var(--gold); }
 .style-switch { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--muted); font-size: 13px; padding-top: 8px; }
 .style-switch button { font-size: 13px; padding: 6px 12px; }
 .style-switch button.sel { border-color: var(--gold); color: var(--gold); }
+
+/* Elementos que solo existen en el estilo de prueba */
+html:not([data-estilo=pergamino]) .solo-pergamino { display: none; }

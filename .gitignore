@@ -6,3 +6,5 @@ tsconfig.tsbuildinfo
 
 # Material de referencia: no se publica
 *.pdf
+/logo.png
+/primera_pagina.png

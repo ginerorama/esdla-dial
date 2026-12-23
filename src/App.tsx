@@ -182,6 +182,7 @@ function ThreatTab({ game, dispatch, onEndRound }: { game: Game; dispatch: (a: A
   const solo = game.players.length === 1;
   return (
     <div className={`threat-tab ${solo ? 'solo' : 'multi'}`}>
+      <img className="solo-pergamino logo" src="./img/logo.png" alt="El Señor de los Anillos: El juego de cartas" draggable={false} />
       {game.players.map((p) => {
         const out = isOut(p);
         return (
@@ -237,7 +238,7 @@ function QuestTab({ game, dispatch }: { game: Game; dispatch: (a: Action) => voi
       </div>
 
       <section className={`panel stage ${done ? 'done' : ''}`}>
-        <h2>Etapa {game.stage} de la misión</h2>
+        <h2>Etapa {game.stage} de la misión<img className="solo-pergamino mision-ico" src="./img/mision.svg" alt="" /></h2>
         <div className="row">
           <span className="row-name">Puntos de misión</span>
           <Stepper label="puntos de misión" value={qp} onChange={(delta) => dispatch({ t: 'questPoints', delta })} />

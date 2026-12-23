@@ -168,4 +168,12 @@ html[data-estilo=pergamino] {
   .note.center, .music-tab > .note { color: #4f3f2b; width: fit-content; margin-left: auto; margin-right: auto; padding: 0 6px; }
   .sheet { background-image: linear-gradient(rgba(248, 240, 221, .92), rgba(248, 240, 221, .92)), url(/img/mapa.svg); background-size: cover; background-position: 55% center; }
   .style-switch, .update-app { color: #4f3f2b; }
+
+  /* Logo entre la cabecera y el dial, con sombra negra suave */
+  .logo { display: block; grid-column: 1 / -1; width: min(100%, 460px); aspect-ratio: 1100 / 216; margin: 2px auto 6px; pointer-events: none; filter: drop-shadow(0 0 2px rgba(0, 0, 0, .55)) drop-shadow(0 2px 7px rgba(0, 0, 0, .5)); }
+  .threat-tab.solo { justify-content: flex-start; }
+  .threat-tab.solo .logo { margin: 14px auto 0; }
+  .threat-tab.solo .pcard { margin: auto 0; }
+  .threat-tab.solo .end-round { margin-top: 0; margin-bottom: 8px; }
+  .mision-ico { width: 26px; height: 26px; margin-left: 9px; vertical-align: -5px; filter: drop-shadow(0 1px 2px rgba(60, 35, 10, .45)); }
 }
