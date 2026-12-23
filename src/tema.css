@@ -212,7 +212,7 @@ html[data-estilo] {
   /* Pestaña Misión: aire en los dos recuadros grandes y sitio para una fila de contadores */
   .versus { padding: 15px 10px 14px; margin-bottom: 12px; } .vs-side .num { font-size: 58px; } .vs-side small { margin-top: 5px; } .vs-res { margin-top: 11px; }
   .quest-grid { margin-bottom: 12px; } .quest-grid .panel, .counters .panel { padding: 7px 8px; }
-  .stage { padding: 14px 16px 16px; margin-bottom: 12px; } .stage h2 { margin-bottom: 8px; } .stage .row { padding: 5px 0; } .stage .qpath { margin: 9px 0 13px; } .stage .qpath-count { margin-top: 4px; } .stage-nav { margin-top: 8px; } .stage-nav button { padding: 10px 12px; }
+  .stage { padding: 14px 16px 16px; margin-bottom: 12px; } .stage h2 { margin-bottom: 8px; } .stage .row { padding: 5px 0; } .stage .qpath { margin: 9px 0 13px; } .stage .qpath-count { margin-top: 4px; } .stage-nav { margin-top: 8px; } .stage-nav button { padding: 6px 12px; }
 
   /* Contadores propios */
   .counter-name { color: var(--gold); font: 400 18px var(--title-font); background: none; border: 0; }

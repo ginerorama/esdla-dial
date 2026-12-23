@@ -188,7 +188,7 @@ function ThreatTab({ game, dispatch, onEndRound }: { game: Game; dispatch: (a: A
           </section>
         );
       })}
-      <button className="wide end-round" onClick={() => { buzz(); onEndRound(); }}>Fin de ronda <small>+1 amenaza a cada jugador</small></button>
+      <button className="wide end-round" onClick={() => { buzz(); onEndRound(); }}>Fin de ronda <small>(+1 de amenaza)</small></button>
     </div>
   );
 }
