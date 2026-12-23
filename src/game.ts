@@ -15,7 +15,10 @@ export interface Player {
 export type LogKind = 'round' | 'quest-ok' | 'quest-bad' | 'quest-tie' | 'threat' | 'stage' | 'info';
 export interface LogEntry { round: number; kind: LogKind; text: string }
 
+export interface Counter { id: string; name: string; value: number }
+
 export interface Game {
+  counters?: Counter[]; // contadores propios; las partidas antiguas no los tienen
   id: string;
   started: number;
   scenario: string;
@@ -39,7 +42,11 @@ export type Action =
   | { t: 'resolveQuest' }
   | { t: 'endRound' }
   | { t: 'advanceStage' }
-  | { t: 'rename'; player: string; name: string };
+  | { t: 'rename'; player: string; name: string }
+  | { t: 'addCounter'; name: string }
+  | { t: 'counter'; id: string; delta: number }
+  | { t: 'renameCounter'; id: string; name: string }
+  | { t: 'removeCounter'; id: string };
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -116,6 +123,14 @@ export function reduce(g: Game, a: Action): Game {
       return log({ ...g, stage: g.stage + 1, progress: 0, questPoints: 0 }, 'stage', `Avanzáis a la etapa ${g.stage + 1} de la misión`);
     case 'rename':
       return mapPlayer(g, a.player, (p) => ({ ...p, name: a.name }));
+    case 'addCounter':
+      return { ...g, counters: [...(g.counters ?? []), { id: uid(), name: a.name, value: 0 }] };
+    case 'counter':
+      return { ...g, counters: g.counters?.map((c) => (c.id === a.id ? { ...c, value: clamp(c.value + a.delta, 0, 999) } : c)) };
+    case 'renameCounter':
+      return { ...g, counters: g.counters?.map((c) => (c.id === a.id ? { ...c, name: a.name } : c)) };
+    case 'removeCounter':
+      return { ...g, counters: g.counters?.filter((c) => c.id !== a.id) };
   }
 }
 

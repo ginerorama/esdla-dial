@@ -11,6 +11,7 @@ import { AudioPanel, MusicTab, PlayerHost } from './MusicTab';
 import { History } from './History';
 import { QuestPath } from './QuestPath';
 import { UpdateApp } from './UpdateApp';
+import { Counters } from './Counters';
 import { StyleSwitch } from './StyleSwitch';
 import { useMusic } from './music';
 
@@ -66,7 +67,6 @@ function Play({ game, undo, setSaved }: {
     <>
     <PlayerHost />
     <div className={`app tone-${tone}`}>
-      <Fog />
       <header className="top">
         <AudioBtn onOpenList={() => setTab('music')} />
         <div className="round">
@@ -133,10 +133,6 @@ function TabBtn({ on, onClick, icon, label }: { on: boolean; onClick: () => void
   );
 }
 
-function Fog() {
-  return <div className="fog"><i /><i /><i /></div>;
-}
-
 /** Activar o silenciar los efectos de sonido. */
 /** Botón de audio: abre el panel con los efectos de sonido y los controles de la música. */
 function AudioBtn({ onOpenList }: { onOpenList: () => void }) {
@@ -173,11 +169,12 @@ function ThreatTab({ game, dispatch, onEndRound }: { game: Game; dispatch: (a: A
   const solo = game.players.length === 1;
   return (
     <div className={`threat-tab ${solo ? 'solo' : 'multi'}`}>
-      <img className="solo-pergamino logo" src="./img/logo.png" alt="El Señor de los Anillos: El juego de cartas" draggable={false} />
+      <img className="logo" src="./img/logo.png" alt="El Señor de los Anillos: El juego de cartas" draggable={false} />
       {game.players.map((p) => {
         const out = isOut(p);
         return (
           <section key={p.id} className={`pcard ${out ? 'out' : ''}`}>
+            {!solo && <div className="pcard-head"><b>{p.name}</b></div>}
             <ThreatDial value={p.threat} />
             <div className="threat-btns">
               <HoldButton label="Restar amenaza" className="tb minus" onStep={() => { dispatch({ t: 'threat', player: p.id, delta: -1 }); }} disabled={p.threat <= 0}>−</HoldButton>
@@ -229,7 +226,7 @@ function QuestTab({ game, dispatch }: { game: Game; dispatch: (a: Action) => voi
       </div>
 
       <section className={`panel stage ${done ? 'done' : ''}`}>
-        <h2>Etapa {game.stage} de la misión<img className="solo-pergamino mision-ico" src="./img/mision.svg" alt="" /></h2>
+        <h2>Etapa {game.stage} de la misión{Array.from({ length: game.stage }, (_, i) => <img key={i} className="mision-ico" src="./img/mision.svg" alt="" />)}</h2>
         <div className="row">
           <span className="row-name">Puntos de misión</span>
           <Stepper label="puntos de misión" value={qp} onChange={(delta) => dispatch({ t: 'questPoints', delta })} />
@@ -243,6 +240,8 @@ function QuestTab({ game, dispatch }: { game: Game; dispatch: (a: Action) => voi
           {done ? '★ ¡Etapa completada! Avanzar' : 'Avanzar a la siguiente etapa'}
         </button>
       </section>
+
+      <Counters game={game} dispatch={dispatch} />
     </div>
   );
 }
@@ -321,7 +320,7 @@ function Setup({ onStart }: { onStart: (g: Game) => void }) {
     <div className="setup">
       <div className="banner">
         <img src="./img/portada.jpg" alt="" />
-        <img className="solo-pergamino logo" src="./img/logo.png" alt="El Señor de los Anillos: El juego de cartas" draggable={false} />
+        <img className="logo" src="./img/logo.png" alt="El Señor de los Anillos: El juego de cartas" draggable={false} />
         <div className="banner-text">
           <small>El Señor de los Anillos · LCG</small>
           <h1>ESDLA Tracker</h1>

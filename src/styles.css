@@ -39,24 +39,8 @@ button.wide { width: 100%; display: block; }
 .app.tone-blue { --tone: 90, 150, 230; }
 .app.tone-red { --tone: 210, 60, 45; }
 .app.tone-green { --tone: 90, 170, 110; }
-.app > *:not(.fog) { position: relative; z-index: 1; }
+.app > * { position: relative; z-index: 1; }
 
-.fog { position: absolute; inset: -25%; z-index: 0; pointer-events: none; }
-.fog i {
-  position: absolute; inset: 0; filter: blur(50px); opacity: .85; transition: background 1.2s;
-  background:
-    radial-gradient(38% 30% at 28% 22%, rgba(var(--tone), .45), transparent 70%),
-    radial-gradient(34% 28% at 78% 62%, rgba(var(--tone), .3), transparent 70%),
-    radial-gradient(50% 40% at 50% 95%, rgba(50, 90, 75, .5), transparent 70%),
-    radial-gradient(30% 25% at 85% 15%, rgba(120, 40, 30, .35), transparent 70%);
-  animation: fog-drift 38s ease-in-out infinite alternate;
-}
-.fog i:nth-child(2) { animation-duration: 52s; animation-direction: alternate-reverse; transform: scale(1.2) rotate(40deg); opacity: .5; }
-.fog i:nth-child(3) {
-  animation-duration: 70s; opacity: .7;
-  background: radial-gradient(30% 25% at 60% 20%, rgba(255,255,255,.08), transparent 70%), radial-gradient(30% 25% at 20% 75%, rgba(255,255,255,.06), transparent 70%);
-}
-@keyframes fog-drift { 0% { transform: translate(0,0) scale(1); } 50% { transform: translate(4%,-3%) scale(1.08); } 100% { transform: translate(-5%,3%) scale(1.02); } }
 
 /* ---------------------------------------------------------------- Barra superior */
 .top { display: grid; grid-template-columns: 96px 1fr 96px; align-items: center; padding: 8px 12px 10px; border-bottom: 1px solid var(--line); }
@@ -190,8 +174,6 @@ button.wide { width: 100%; display: block; }
 .sheet-veil { position: absolute; inset: 0; background: rgba(0,0,0,.6); animation: bg-in .25s; will-change: opacity; }
 .sheet-bg.closing { pointer-events: none; }
 .sheet-bg.closing .sheet, .sheet-bg.closing .sheet-veil { animation: none; }
-/* Con una hoja abierta la niebla se para: así la animación va fluida */
-body:has(.sheet-bg) .fog i { animation-play-state: paused; }
 .sheet {
   width: 100%; background: #1b1810; border-top: 1px solid var(--gold); border-radius: 20px 20px 0 0;
   padding: 8px 16px calc(16px + var(--safe-b)); display: flex; flex-direction: column; gap: 10px; animation: sheet-in .3s cubic-bezier(.22,.8,.3,1); position: relative; will-change: transform; contain: layout paint;
@@ -232,9 +214,9 @@ input.text:focus { outline: none; border-color: var(--gold); }
 .quest-grid h2 { text-align: center; font-size: 13px; margin-bottom: 4px; }
 .row.stack { flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; }
 .row.stack .row-name { font-size: 13px; color: var(--muted); text-align: center; max-width: 100%; }
-.quest-grid .stepper { gap: 2px; }
-.quest-grid .stepper button { width: 42px; height: 42px; font-size: 22px; }
-.quest-grid .stepper .num { min-width: 42px; font-size: 28px; }
+:is(.quest-grid, .counters) .stepper { gap: 2px; }
+:is(.quest-grid, .counters) .stepper button { width: 42px; height: 42px; font-size: 22px; }
+:is(.quest-grid, .counters) .stepper .num { min-width: 42px; font-size: 28px; }
 
 /* ---------------------------------------------------------------- Música */
 .dock { position: relative; z-index: 2; }
@@ -432,9 +414,15 @@ input.text:focus { outline: none; border-color: var(--gold); }
 .style-switch button { font-size: 13px; padding: 6px 12px; }
 .style-switch button.sel { border-color: var(--gold); color: var(--gold); }
 
-/* Elementos que solo existen en el estilo de prueba */
-html:not([data-estilo=pergamino]) .solo-pergamino { display: none; }
 
 .credits { margin-top: 18px; padding: 14px 6px 4px; border-top: 1px solid var(--line); text-align: center; font-size: 12px; line-height: 1.45; color: var(--muted); }
 .credits p { margin: 0 0 6px; }
 .credits b { font: 15px var(--title-font); color: var(--gold); }
+
+/* Contadores que crea el jugador */
+.counters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.counters .panel { margin: 0; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+.counter-name { max-width: 100%; padding: 2px 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.add-counter { min-height: 44px; padding: 8px; }
+.add-counter:first-child, .add-counter:nth-child(odd) { grid-column: 1 / -1; }
+.counter-form { display: flex; flex-direction: column; gap: 10px; }

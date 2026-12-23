@@ -2,7 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import './styles.css';
-import './pergamino.css';
+import './tema.css';
 import { initStyle } from './theme';
 import { initClicks } from './sound';
 import { blockPullToRefresh } from './noRefresh';

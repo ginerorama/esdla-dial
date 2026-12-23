@@ -8,8 +8,8 @@ export function StyleSwitch() {
   return (
     <div className="style-switch" role="group" aria-label="Estilo de la app">
       Estilo
-      <button className={s === 'clasico' ? 'sel' : ''} aria-pressed={s === 'clasico'} onClick={() => pick('clasico')}>Clásico</button>
-      <button className={s === 'pergamino' ? 'sel' : ''} aria-pressed={s === 'pergamino'} onClick={() => pick('pergamino')}>Pergamino (prueba)</button>
+      <button className={s === 'claro' ? 'sel' : ''} aria-pressed={s === 'claro'} onClick={() => pick('claro')}>Claro</button>
+      <button className={s === 'oscuro' ? 'sel' : ''} aria-pressed={s === 'oscuro'} onClick={() => pick('oscuro')}>Oscuro</button>
     </div>
   );
 }
