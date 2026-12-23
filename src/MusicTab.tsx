@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import {
   DEFAULT_PLAYLIST, choosePlaylist, getMusicVolume, setMusicVolume, loadPlaylist, next, playIndex, prev, searchGames, setPlayerHost, toggle, toggleShuffle, useMusic,
   type GameHit,
 } from './music';
-import { Volume, buzz } from './ui';
+import { Sheet, Volume, buzz } from './ui';
 
 // ---------------------------------------------------------------- El reproductor sigue al «hueco» visible
 // El iframe de YouTube no se puede mover en el DOM sin recargarse, así que vive en una capa fija
@@ -186,11 +185,8 @@ function Search({ onClose }: { onClose: () => void }) {
     } finally { setBusy(false); }
   };
 
-  return createPortal(
-    <div className="sheet-bg" onClick={onClose}>
-      <div className="sheet search-sheet" onClick={(e) => e.stopPropagation()}>
-        <div className="sheet-grip" />
-        <h3>Buscar juego en Melodice</h3>
+  return (
+    <Sheet title="Buscar juego en Melodice" className="search-sheet" onClose={onClose}>
         <input className="text" autoFocus placeholder="Ej.: Arkham Horror, Gloomhaven…" value={q} onChange={(e) => setQ(e.target.value)} />
         {m.playlist.slug !== DEFAULT_PLAYLIST.slug && (
           <button className="wide" onClick={() => { buzz(); choosePlaylist(DEFAULT_PLAYLIST); onClose(); }}>Volver a «{DEFAULT_PLAYLIST.name}»</button>
@@ -201,8 +197,6 @@ function Search({ onClose }: { onClose: () => void }) {
           {hits.map((h) => <button key={h.id} className="wide hit" onClick={() => void pick(h.id)} disabled={busy}>{h.label}</button>)}
         </div>
         <button className="wide ghost" onClick={onClose}>Cerrar</button>
-      </div>
-    </div>,
-    document.body,
+    </Sheet>
   );
 }

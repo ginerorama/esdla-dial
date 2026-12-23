@@ -186,12 +186,13 @@ function preload(c: AudioContext) {
 }
 
 /** Reproduce la grabación si está cargada; rate cambia el tono (1 = original). */
-// Ajuste de cada grabación para que todas suenen igual de fuertes: medido con el volumen eficaz
-// del tramo más fuerte (300 ms) e igualado a -18 dB, sin pasar de un pico seguro.
+// Ajuste de cada grabación, medido como se oye en el altavoz de un móvil (que casi no da graves):
+// primero los tambores de amenaza, algo por debajo los avisos, luego misión y progreso, y al fondo los toques.
 const LEVEL: Partial<Record<FileName, number>> = {
-  abrir: 1.95, 'amenaza-mas': 0.37, 'amenaza-menos': 1.0, deshacer: 3.17, eliminado: 0.26, empate: 1.45,
-  etapa: 0.93, exito: 0.56, 'fin-ronda': 0.35, fracaso: 0.38, inicio: 1.64, 'mision-mas': 2.06,
-  'mision-menos': 2.65, pestana: 2.45, 'progreso-mas': 1.8, 'progreso-menos': 2.54, quitar: 3.24, toque: 6.84,
+  'amenaza-mas': 0.75, 'amenaza-menos': 0.8,
+  exito: 0.38, fracaso: 0.4, 'fin-ronda': 0.97, eliminado: 1.19, etapa: 0.46, inicio: 1, empate: 2,
+  'mision-mas': 0.8, 'mision-menos': 1.7, 'progreso-mas': 0.58, 'progreso-menos': 0.85,
+  abrir: 0.66, deshacer: 1.5, quitar: 1, toque: 3, pestana: 1,
 };
 
 function sample(name: FileName, rate = 1, vol = 1): boolean {

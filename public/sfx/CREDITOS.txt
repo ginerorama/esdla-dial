@@ -9,3 +9,5 @@ inicio, pestana, abrir ............ "50 RPG sound effects", Kenney — https://o
 toque, deshacer, quitar, empate, etapa  "Interface Sounds", Kenney — https://opengameart.org/content/interface-sounds
 progreso-mas, progreso-menos ...... "Fantozzi's Footsteps (Grass/Sand & Stone)", Fantozzi — https://opengameart.org/content/fantozzis-footsteps-grasssand-stone
                                     + hojas de "Different steps on wood, stone, leaves, gravel and mud", kdd — https://opengameart.org/node/5701
+
+Los dos tambores de amenaza se han retocado (más medios y algo de saturación) para que se oigan en el altavoz del móvil.

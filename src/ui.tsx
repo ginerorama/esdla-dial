@@ -76,12 +76,57 @@ export function ThreatDial({ value, onTap }: { value: number; onTap?: () => void
   );
 }
 
-/** Hoja que sube desde abajo, para menús y confirmaciones. */
-export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+/** Hoja que sube desde abajo, para menús y confirmaciones. Se cierra deslizándola hacia abajo. */
+export function Sheet({ title, onClose, children, className = '' }: { title: string; onClose: () => void; children: React.ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+  close.current = onClose;
+
+  // Eventos nativos: los de React subirían también a la hoja de debajo cuando hay una encima de otra
+  useEffect(() => {
+    const el = ref.current!;
+    let x0 = 0, y0 = 0, dy = 0, t0 = 0, mode: 'no' | 'wait' | 'drag' = 'no';
+    const start = (e: TouchEvent) => {
+      const t = e.target as Element;
+      mode = e.touches.length === 1 && el.scrollTop <= 0 && !t.closest('input') ? 'wait' : 'no';
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dy = 0; t0 = e.timeStamp;
+    };
+    const move = (e: TouchEvent) => {
+      if (mode === 'no') return;
+      const dx = Math.abs(e.touches[0].clientX - x0);
+      dy = e.touches[0].clientY - y0;
+      if (mode === 'wait') {
+        if (Math.max(dx, Math.abs(dy)) < 8) return;
+        if (dy <= dx) { mode = 'no'; return; } // desplaza la lista o pasa de carta
+        mode = 'drag';
+        el.style.animation = 'none';
+      }
+      if (e.cancelable) e.preventDefault();
+      el.style.transition = 'none';
+      el.style.transform = `translateY(${Math.max(0, dy)}px)`;
+    };
+    const end = (e: TouchEvent) => {
+      if (mode !== 'drag') return;
+      mode = 'no';
+      const fast = dy > 40 && dy / Math.max(1, e.timeStamp - t0) > 0.6;
+      if (e.type === 'touchend' && (dy > 100 || fast)) { close.current(); return; }
+      el.style.transition = 'transform .2s';
+      el.style.transform = '';
+    };
+    el.addEventListener('touchstart', start, { passive: true });
+    el.addEventListener('touchmove', move, { passive: false });
+    el.addEventListener('touchend', end);
+    el.addEventListener('touchcancel', end);
+    return () => {
+      el.removeEventListener('touchstart', start); el.removeEventListener('touchmove', move);
+      el.removeEventListener('touchend', end); el.removeEventListener('touchcancel', end);
+    };
+  }, []);
+
   // Se monta en <body> para quedar por encima de todo, se abra desde donde se abra
   return createPortal(
-    <div className="sheet-bg" onClick={onClose}>
-      <div className="sheet" onClick={(e) => e.stopPropagation()}>
+    <div className="sheet-bg" onClick={(e) => { e.stopPropagation(); onClose(); }}>
+      <div ref={ref} className={`sheet ${className}`} onClick={(e) => e.stopPropagation()}>
         <div className="sheet-grip" />
         <h3>{title}</h3>
         {children}

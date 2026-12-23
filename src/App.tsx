@@ -12,22 +12,35 @@ import { History } from './History';
 import { useMusic } from './music';
 
 type Tab = 'threat' | 'quest' | 'decks' | 'music' | 'log';
+const TABS: Tab[] = ['threat', 'quest', 'decks', 'music', 'log'];
+const TAB_KEY = 'esdla-pestana';
 const UNDO_LIMIT = 15;
 
 export default function App() {
   // Al abrir, se recorta también el deshacer guardado por versiones anteriores (que guardaban hasta 150 pasos)
   const [saved, setSaved] = useState(() => { const s = load(); return s ? { ...s, undo: s.undo.slice(-UNDO_LIMIT) } : s; });
-  useEffect(() => save(saved), [saved]);
+  const [saveOk, setSaveOk] = useState(true);
+  useEffect(() => setSaveOk(save(saved)), [saved]);
 
   if (!saved) return <Setup onStart={(g) => setSaved({ game: g, undo: [] })} />;
-  return <Play game={saved.game} undo={saved.undo} setSaved={setSaved} />;
+  return (
+    <>
+      <Play game={saved.game} undo={saved.undo} setSaved={setSaved} />
+      {!saveOk && <div className="save-warn">El móvil no deja guardar la partida (modo privado o sin espacio): si cierras la app, se perderá.</div>}
+    </>
+  );
 }
 
 // ======================================================================== Partida
 function Play({ game, undo, setSaved }: {
   game: Game; undo: Game[]; setSaved: React.Dispatch<React.SetStateAction<ReturnType<typeof load>>>;
 }) {
-  const [tab, setTab] = useState<Tab>('threat');
+  // La pestaña se recuerda mientras la app siga abierta: si algo la recarga, vuelve al mismo sitio
+  const [tab, setTab] = useState<Tab>(() => {
+    try { const t = sessionStorage.getItem(TAB_KEY) as Tab | null; if (t && TABS.includes(t)) return t; } catch { /* */ }
+    return 'threat';
+  });
+  useEffect(() => { try { sessionStorage.setItem(TAB_KEY, tab); } catch { /* */ } }, [tab]);
   const [confirm, setConfirm] = useState<'round' | 'end' | null>(null);
   useEffect(() => { if (confirm) play('open'); }, [confirm]);
 
@@ -50,7 +63,7 @@ function Play({ game, undo, setSaved }: {
 
   const doUndo = () => { buzz(); play('undo'); setSaved((s) => (s && s.undo.length ? { game: s.undo[s.undo.length - 1], undo: s.undo.slice(0, -1) } : s)); };
 
-  const finish = (r: Result) => { buzz(30); play(r === 'victoria' ? 'success' : r === 'derrota' ? 'fail' : 'tap'); recordGame(game, r); setSaved(null); };
+  const finish = (r: Result) => { buzz(30); play(r === 'victoria' ? 'success' : r === 'derrota' ? 'fail' : 'tap'); recordGame(game, r); sessionStorage.removeItem(TAB_KEY); setSaved(null); };
   const endRound = () => { buzz(20); play('round'); setConfirm(null); dispatch({ t: 'endRound' }); };
 
   const tone = tab === 'quest' ? 'blue' : tab === 'threat' ? 'red' : tab === 'music' ? 'green' : tab === 'decks' ? 'blue' : 'gold';

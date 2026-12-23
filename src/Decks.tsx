@@ -14,7 +14,7 @@ export function DeckView({ deck }: { deck: Deck }) {
   const open = (c: DeckCard) => { buzz(); setAt(flat.indexOf(c)); };
   const move = (d: number) => { buzz(); setAt((i) => (i === null ? i : (i + d + flat.length) % flat.length)); };
   const card = at === null ? null : flat[at];
-  const touch = useRef<number | null>(null);
+  const touch = useRef<{ x: number; y: number } | null>(null);
 
   return (
     <div className="deck-view">
@@ -57,12 +57,12 @@ export function DeckView({ deck }: { deck: Deck }) {
       {card && (
         <Sheet title={card.name} onClose={() => setAt(null)}>
           <div className="card-nav"
-            onTouchStart={(e) => { touch.current = e.touches[0].clientX; }}
+            onTouchStart={(e) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
             onTouchEnd={(e) => {
-              const x0 = touch.current; touch.current = null;
-              if (x0 === null) return;
-              const dx = e.changedTouches[0].clientX - x0;
-              if (Math.abs(dx) > 50) move(dx < 0 ? 1 : -1);
+              const p0 = touch.current; touch.current = null;
+              if (!p0) return;
+              const dx = e.changedTouches[0].clientX - p0.x, dy = e.changedTouches[0].clientY - p0.y;
+              if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) move(dx < 0 ? 1 : -1);
             }}>
             <button className="card-arrow" onClick={() => move(-1)} aria-label="Carta anterior">‹</button>
             <img key={card.code} className="card-big" src={cardImage(card.code)} alt={card.name}

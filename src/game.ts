@@ -137,8 +137,14 @@ export interface Saved { game: Game; undo: Game[] }
 export function load(): Saved | null {
   try { const s = localStorage.getItem(KEY); return s ? JSON.parse(s) : null; } catch { return null; }
 }
-export function save(s: Saved | null) {
-  try { if (s) localStorage.setItem(KEY, JSON.stringify(s)); else localStorage.removeItem(KEY); } catch { /* sin espacio */ }
+/** Guarda la partida; devuelve false si el móvil no deja guardar nada (sin espacio o modo privado). */
+export function save(s: Saved | null): boolean {
+  try {
+    if (!s) { localStorage.removeItem(KEY); return true; }
+    try { localStorage.setItem(KEY, JSON.stringify(s)); }
+    catch { localStorage.setItem(KEY, JSON.stringify({ game: s.game, undo: [] })); } // sin sitio: al menos la partida
+    return true;
+  } catch { return false; }
 }
 /** Recuerda los jugadores de la última partida para rellenar la preparación. */
 export function lastSetup(): { scenario: string; players: { name: string; threat: number; deck?: Deck }[] } | null {
